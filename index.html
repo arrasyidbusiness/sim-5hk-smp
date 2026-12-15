@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIM-5HK SMP | Portal Administrasi Teamwork Lima Hari Kerja</title>
+  <meta name="description" content="Sistem Informasi Manajemen Administrasi Teamwork Lima Hari Kerja (5 HK) SMP siap deploy GitHub Pages." />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+              950: '#0f172a',
+            }
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.25s ease-out forwards',
+            'slide-up': 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    /* Official Paper Sheet Styling */
+    .paper-sheet {
+      font-family: 'Times New Roman', Times, serif;
+      color: #000000 !important;
+      background-color: #ffffff !important;
+      line-height: 1.45;
+    }
+
+    /* Print Media Query: Clean A4/F4 Output */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0 !important;
+        padding: 10mm 14mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print { display: none !important; }
+      @page {
+        size: auto;
+        margin: 10mm;
+      }
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-200 selection:bg-indigo-600 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-slide-up">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white font-display">Konfirmasi</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-2.5">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Batal</button>
+        <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Personel & Detail Tupoksi -->
+  <div id="team-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-8 animate-slide-up">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <span id="modal-team-badge" class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 mb-1.5"></span>
+          <h3 id="modal-team-role" class="text-xl font-bold text-slate-900 dark:text-white font-display"></h3>
+        </div>
+        <button onclick="closeTeamModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="py-5 space-y-5">
+        <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5">
+            <i data-lucide="user-check" class="w-4 h-4 text-emerald-500"></i> Identitas Pejabat / Koordinator (Sinkron Otomatis ke SK)
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Nama Lengkap & Gelar</label>
+              <input type="text" id="input-member-name" placeholder="Contoh: Drs. H. Ahmad Fauzi, M.Pd." class="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">NIP / NUPTK / Jabatan Asal</label>
+              <input type="text" id="input-member-nip" placeholder="Contoh: NIP. 19720514 199802 1 002" class="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Tugas Pokok</h4>
+          <p id="modal-team-pokok" class="text-sm text-slate-700 dark:text-slate-200 bg-indigo-50/50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 p-3.5 rounded-xl leading-relaxed"></p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Rincian Fungsi & Tugas Operasional</h4>
+          <ul id="modal-team-tasks" class="space-y-2 text-sm text-slate-700 dark:text-slate-300"></ul>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2.5">
+        <button onclick="closeTeamModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Batal</button>
+        <button onclick="saveTeamMember()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm flex items-center gap-2 transition">
+          <i data-lucide="save" class="w-4 h-4"></i> Simpan Pejabat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Panduan Deploy GitHub Pages -->
+  <div id="github-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-8 animate-slide-up">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center">
+            <i data-lucide="github" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white font-display">Panduan Deploy ke GitHub Pages</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Online gratis dalam 1 menit tanpa server / backend</p>
+          </div>
+        </div>
+        <button onclick="toggleGithubModal(false)" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="py-5 space-y-4 text-sm text-slate-600 dark:text-slate-300">
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <div>
+            <p class="font-semibold text-slate-900 dark:text-white">Simpan File Ini sebagai <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 font-mono text-xs">index.html</code></p>
+            <p class="text-xs mt-0.5">Klik tombol <strong>Download index.html</strong> di bawah ini untuk mengunduh file aplikasi utuh siap unggah.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <div>
+            <p class="font-semibold text-slate-900 dark:text-white">Buat Repository Baru di GitHub</p>
+            <p class="text-xs mt-0.5">Login ke <a href="https://github.com" target="_blank" class="text-indigo-600 dark:text-indigo-400 underline">github.com</a>, klik <strong>New Repository</strong> (misal: <code class="font-mono text-xs">sim-5hk-smp</code>), pilih <strong>Public</strong>, lalu klik <strong>Create repository</strong>.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <div>
+            <p class="font-semibold text-slate-900 dark:text-white">Upload <code class="font-mono text-xs">index.html</code></p>
+            <p class="text-xs mt-0.5">Klik <strong>uploading an existing file</strong>, seret file <code class="font-mono text-xs">index.html</code> ke halaman tersebut, lalu klik <strong>Commit changes</strong>.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+          <div>
+            <p class="font-semibold text-slate-900 dark:text-white">Aktifkan GitHub Pages</p>
+            <p class="text-xs mt-0.5">Buka tab <strong>Settings &rarr; Pages</strong>. Pada bagian <em>Build and deployment &rarr; Branch</em>, pilih <strong>main</strong> dan folder <strong>/(root)</strong>, lalu klik <strong>Save</strong>. Tunggu ±30 detik dan link web sekolah Anda siap dibagikan ke seluruh koordinator!</p>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-300">
+          <strong>Tips Kolaborasi Tim:</strong> Karena aplikasi ini berjalan tanpa database server, gunakan tombol <strong>Export Backup JSON</strong> untuk membagikan file data terbaru kepada rekan koordinator atau Kepala TU agar dapat di-<em>Import</em> di perangkat masing-masing.
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap justify-between gap-2">
+        <button onclick="downloadSelfHtml()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 flex items-center gap-2 transition">
+          <i data-lucide="download" class="w-4 h-4"></i> Download index.html
+        </button>
+        <button onclick="toggleGithubModal(false)" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input untuk Import JSON -->
+  <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="handleImportJson(event)" />
+
+  <!-- ========================================================= -->
+  <!-- SHELL UTAMA APLIKASI                                      -->
+  <!-- ========================================================= -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Navbar -->
+    <header class="lg:hidden bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-base text-slate-900 dark:text-white leading-tight">SIM-5HK SMP</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Teamwork Lima Hari Kerja</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" title="Ganti Tema">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+        </button>
+        <button id="mobile-menu-btn" class="p-2 rounded-xl bg-indigo-600 text-white">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Backdrop Mobile Sidebar -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigasi -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-white dark:bg-slate-900 border-r border-slate-200/90 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 lg:static lg:shrink-0 transition-transform duration-300 ease-in-out">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+            <i data-lucide="school" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-display font-extrabold text-lg tracking-tight text-slate-900 dark:text-white leading-none">SIM-5HK</h1>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">SMP</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Portal Teamwork 5 HK</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- School Card -->
+      <div class="mx-4 mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 dark:from-slate-800 dark:to-indigo-950 text-white shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Satuan Pendidikan</span>
+          <button onclick="switchTab('settings')" class="text-[11px] text-emerald-300 hover:underline flex items-center gap-1">
+            <i data-lucide="settings-2" class="w-3 h-3"></i> Edit
+          </button>
+        </div>
+        <p id="sidebar-school-name" class="text-sm font-bold truncate mt-1">SMP Negeri 1 Harapan Bangsa</p>
+        <p id="sidebar-school-meta" class="text-[11px] text-indigo-200/80 mt-0.5">TA 2026/2027 • Semester Ganjil</p>
+      </div>
+
+      <!-- Menu Navigasi Utama -->
+      <nav class="flex-1 px-3.5 py-4 space-y-1 overflow-y-auto">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Menu Utama</p>
+
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Dashboard & Statistik</span>
+        </button>
+
+        <button onclick="switchTab('team')" data-nav="team" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+          <div class="flex items-center gap-3">
+            <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+            <span>14 Koordinator & Tupoksi</span>
+          </div>
+          <span id="nav-team-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300">0/14</span>
+        </button>
+
+        <button onclick="switchTab('checklist')" data-nav="checklist" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+          <div class="flex items-center gap-3">
+            <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
+            <span>Checklist 22 Dokumen</span>
+          </div>
+          <span id="nav-doc-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">0%</span>
+        </button>
+
+        <button onclick="switchTab('schedule')" data-nav="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+          <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
+          <span>Simulasi Jadwal & Ishoma</span>
+        </button>
+
+        <button onclick="switchTab('logs')" data-nav="logs" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+          <div class="flex items-center gap-3">
+            <i data-lucide="notebook-pen" class="w-4 h-4 shrink-0"></i>
+            <span>Log Operasional Harian</span>
+          </div>
+          <span id="nav-log-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">0</span>
+        </button>
+
+        <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Penerbitan & Pengaturan</p>
+
+        <button onclick="switchTab('generator')" data-nav="generator" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+          <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
+          <span>Generator SK & Surat</span>
+        </button>
+
+        <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+          <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i>
+          <span>Identitas Sekolah & SK</span>
+        </button>
+      </nav>
+
+      <!-- Footer Sidebar -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <button onclick="toggleGithubModal(true)" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition shadow-xs">
+          <i data-lucide="github" class="w-4 h-4"></i> Panduan Deploy GitHub
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleDarkMode()" class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i data-lucide="moon" class="w-3.5 h-3.5 dark:hidden"></i>
+            <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block text-amber-400"></i>
+            <span class="dark:hidden">Mode Gelap</span>
+            <span class="hidden dark:inline">Mode Terang</span>
+          </button>
+          <button onclick="loadDemoDataPrompt()" class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Simulasi
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto w-full">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: DASHBOARD RINGKASAN & STATISTIK VISUAL              -->
+      <!-- ========================================================= -->
+      <section id="tab-dashboard" class="tab-section space-y-6 animate-fade-in">
+        <!-- Hero Banner -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white shadow-xl border border-indigo-500/20">
+          <div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+            <div class="max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold mb-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                Siap Deploy GitHub Pages • Penyimpanan Otomatis Lokal & Backup JSON
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">Sistem Administrasi Teamwork 5 Hari Kerja</h2>
+              <p class="text-indigo-200/90 text-sm sm:text-base mt-2 leading-relaxed">
+                Kelola 14 koordinator lengkap, 22 dokumen standar, jadwal pelajaran & ishoma, jurnal lapangan harian, hingga cetak SK resmi dan Surat Edaran Wali Murid dalam satu portal.
+              </p>
+            </div>
+
+            <!-- Action Toolbar -->
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button onclick="loadDemoDataPrompt()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-xs sm:text-sm shadow-md flex items-center gap-2 transition">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Muat Data Simulasi
+              </button>
+              <button onclick="exportJsonBackup()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm border border-white/15 flex items-center gap-2 transition">
+                <i data-lucide="download" class="w-4 h-4"></i> Export Backup JSON
+              </button>
+              <button onclick="document.getElementById('import-json-input').click()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm border border-white/15 flex items-center gap-2 transition">
+                <i data-lucide="upload" class="w-4 h-4"></i> Import JSON
+              </button>
+              <button onclick="resetAllDataPrompt()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-medium text-xs sm:text-sm border border-rose-500/30 flex items-center gap-1.5 transition" title="Reset Data">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
+              </button>
+            </div>
+          </div>
+          <i data-lucide="layers" class="w-56 h-56 text-indigo-400/10 absolute -right-8 -bottom-12 pointer-events-none"></i>
+        </div>
+
+        <!-- 4 Kartu KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- KPI 1 -->
+          <div onclick="switchTab('team')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-indigo-400 transition group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Koordinator Tim</span>
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:scale-105 transition">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-team-filled" class="text-3xl font-extrabold text-slate-900 dark:text-white font-display">0</span>
+              <span class="text-sm font-medium text-slate-500 dark:text-slate-400">/ 14 Jabatan Terisi</span>
+            </div>
+            <p class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mt-2 flex items-center gap-1">
+              <span>Atur Pejabat & Tupoksi</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div onclick="switchTab('checklist')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-emerald-400 transition group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kesiapan Administrasi</span>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition">
+                <i data-lucide="file-check-2" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-doc-percent" class="text-3xl font-extrabold text-slate-900 dark:text-white font-display">0%</span>
+              <span id="kpi-doc-count" class="text-sm font-medium text-slate-500 dark:text-slate-400">(0/22 Dokumen)</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+              <div id="kpi-doc-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- KPI 3 -->
+          <div onclick="switchTab('logs')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-amber-400 transition group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Log Piket & Lapangan</span>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition">
+                <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-logs-total" class="text-3xl font-extrabold text-slate-900 dark:text-white font-display">0</span>
+              <span id="kpi-logs-today" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">0 Hari Ini</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Piket, Tatib, Ibadah, Kantin & BK</p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div onclick="switchTab('schedule')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-sky-400 transition group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Beban Belajar 5 HK</span>
+              <div class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center group-hover:scale-105 transition">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-total-jp" class="text-3xl font-extrabold text-slate-900 dark:text-white font-display">42 JP</span>
+              <span class="text-sm font-medium text-slate-500 dark:text-slate-400">/ Minggu</span>
+            </div>
+            <p id="kpi-schedule-range" class="text-xs text-sky-600 dark:text-sky-400 font-semibold mt-2">Senin–Kamis: 07.00 – 15.15 WIB</p>
+          </div>
+        </div>
+
+        <!-- Grafik Interaktif (Chart.js) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Chart 1: Distribusi JP Senin - Jumat -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white font-display">Distribusi Beban Jam Pelajaran (Senin – Jumat)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Perbandingan Intrakurikuler & Kokurikuler (P5) per hari</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">Kurikulum Merdeka</span>
+            </div>
+            <div class="h-64 relative">
+              <canvas id="chart-jp-distribution"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Rekap Laporan Koordinator Lapangan -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white font-display">Rekapitulasi Log Koordinator Lapangan</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Distribusi catatan aktivitas harian antar bidang teknis</p>
+              </div>
+              <button onclick="switchTab('logs')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Input Log &rarr;</button>
+            </div>
+            <div class="h-64 relative flex items-center justify-center">
+              <canvas id="chart-logs-summary"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progres 4 Kelompok Administrasi & Pintasan -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white font-display">Kesiapan 4 Kelompok Administrasi 5 HK</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Status penyelesaian 22 dokumen standar sekolah</p>
+              </div>
+              <button onclick="switchTab('checklist')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                Kelola Checklist <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div id="dashboard-category-progress" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white font-display mb-1">Cetak Dokumen Cepat</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Format resmi F4/A4 siap tanda tangan Kepala Sekolah</p>
+              <div class="space-y-2.5">
+                <button onclick="openGeneratorDirect('sk')" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 border border-slate-200/80 dark:border-slate-700 text-left flex items-center justify-between transition group">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                      <i data-lucide="award" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold text-slate-900 dark:text-white">Draf SK Tim Kerja 5 HK</p>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400">Lengkap lampiran 14 tupoksi</p>
+                    </div>
+                  </div>
+                  <i data-lucide="printer" class="w-4 h-4 text-slate-400 group-hover:text-indigo-600"></i>
+                </button>
+
+                <button onclick="openGeneratorDirect('edaran')" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 border border-slate-200/80 dark:border-slate-700 text-left flex items-center justify-between transition group">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                      <i data-lucide="mail-open" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold text-slate-900 dark:text-white">Surat Edaran Wali Murid</p>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400">Jadwal, bekal & jemput sore</p>
+                    </div>
+                  </div>
+                  <i data-lucide="printer" class="w-4 h-4 text-slate-400 group-hover:text-emerald-600"></i>
+                </button>
+
+                <button onclick="openGeneratorDirect('laporan')" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-amber-50 dark:hover:bg-amber-950/50 border border-slate-200/80 dark:border-slate-700 text-left flex items-center justify-between transition group">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+                      <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold text-slate-900 dark:text-white">Laporan Kesiapan ke Dinas</p>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400">Rekap dokumen & operasional</p>
+                    </div>
+                  </div>
+                  <i data-lucide="printer" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: DIREKTORI 14 KOORDINATOR & TUPOKSI LENGKAP          -->
+      <!-- ========================================================= -->
+      <section id="tab-team" class="tab-section hidden space-y-6 animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-display">Direktori 14 Koordinator & Tupoksi Lengkap</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Klik kartu koordinator untuk mengisi Nama/NIP pejabat (sinkron ke SK resmi) dan melihat rincian tugasnya.</p>
+            </div>
+            <div class="relative w-full md:w-72">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="team-search-input" oninput="renderTeam()" placeholder="Cari jabatan, koordinator, nama..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="setTeamFilter('all')" data-team-filter="all" class="team-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition">
+              Semua Unsur (14)
+            </button>
+            <button onclick="setTeamFilter('Unsur Pimpinan & Inti')" data-team-filter="Unsur Pimpinan & Inti" class="team-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Unsur Pimpinan & Inti (4)
+            </button>
+            <button onclick="setTeamFilter('Unsur Koordinator Bidang Utama')" data-team-filter="Unsur Koordinator Bidang Utama" class="team-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Koordinator Bidang Utama (4)
+            </button>
+            <button onclick="setTeamFilter('Unsur Koordinator Teknis Lapangan')" data-team-filter="Unsur Koordinator Teknis Lapangan" class="team-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Koordinator Teknis Lapangan (6)
+            </button>
+          </div>
+        </div>
+
+        <div id="team-container" class="space-y-8"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: CHECKLIST 22 DOKUMEN ADMINISTRASI                  -->
+      <!-- ========================================================= -->
+      <section id="tab-checklist" class="tab-section hidden space-y-6 animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-display">Checklist Kesiapan 22 Dokumen Administrasi 5 HK</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Penanggung jawab (PIC) otomatis menampilkan nama pejabat jika sudah Anda isi pada menu Koordinator.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-500/15 px-4 py-3 rounded-xl border border-emerald-200 dark:border-emerald-500/30 shrink-0">
+              <p class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Progres Keseluruhan</p>
+              <p id="checklist-summary-text" class="text-lg font-extrabold text-emerald-700 dark:text-emerald-400 font-display">0 / 22 Selesai (0%)</p>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+            <div id="checklist-main-bar" class="bg-gradient-to-r from-indigo-600 to-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <!-- Filter 4 Kelompok -->
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="setChecklistFilter('all')" data-cl-filter="all" class="cl-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition">
+              Semua Kelompok (22)
+            </button>
+            <button onclick="setChecklistFilter('legalitas')" data-cl-filter="legalitas" class="cl-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+              1. Legalitas & Kebijakan (6)
+            </button>
+            <button onclick="setChecklistFilter('kurikulum')" data-cl-filter="kurikulum" class="cl-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+              2. Kurikulum & Pembelajaran (5)
+            </button>
+            <button onclick="setChecklistFilter('operasional')" data-cl-filter="operasional" class="cl-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+              3. Operasional Lapangan (7)
+            </button>
+            <button onclick="setChecklistFilter('evaluasi')" data-cl-filter="evaluasi" class="cl-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+              4. Kesiswaan & Sarpras (4)
+            </button>
+          </div>
+        </div>
+
+        <div id="checklist-container" class="space-y-3"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: SIMULASI JADWAL PELAJARAN, ISHOMA & P5             -->
+      <!-- ========================================================= -->
+      <section id="tab-schedule" class="tab-section hidden space-y-6 animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-display">Simulasi Jadwal Pelajaran, Ishoma & P5</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Atur blok waktu 07.00 – 15.15 WIB. Perubahan dapat langsung disimpan ke pengaturan global dan dicetak.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="saveScheduleSettings()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs flex items-center gap-2 transition">
+                <i data-lucide="save" class="w-4 h-4"></i> Simpan Jadwal
+              </button>
+              <button onclick="printScheduleTable()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:opacity-90 text-white text-sm font-semibold flex items-center gap-2 transition">
+                <i data-lucide="printer" class="w-4 h-4"></i> Cetak Jadwal
+              </button>
+            </div>
+          </div>
+
+          <!-- Form Pengaturan Waktu -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Jam Masuk Pagi</label>
+              <input type="time" id="sch-start-time" onchange="calculateSchedulePreview()" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Durasi 1 JP (Menit)</label>
+              <input type="number" id="sch-jp-duration" min="30" max="45" onchange="calculateSchedulePreview()" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Upacara / Literasi Pagi (Menit)</label>
+              <input type="number" id="sch-morning-habit" min="0" max="45" onchange="calculateSchedulePreview()" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Total JP Senin–Kamis</label>
+              <select id="sch-jp-mon-thu" onchange="calculateSchedulePreview()" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="8">8 JP / Hari (32 JP + Jumat)</option>
+                <option value="9">9 JP / Hari (36 JP + Jumat)</option>
+                <option value="10">10 JP / Hari (40 JP + Jumat)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Istirahat 1 / Pagi (Menit)</label>
+              <input type="number" id="sch-break1" min="10" max="30" onchange="calculateSchedulePreview()" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Istirahat 2 / Ishoma Siang (Menit)</label>
+              <input type="number" id="sch-break2" min="25" max="60" onchange="calculateSchedulePreview()" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Total JP Hari Jumat</label>
+              <select id="sch-jp-fri" onchange="calculateSchedulePreview()" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="5">5 JP (Selesai Awal)</option>
+                <option value="6">6 JP (Selesai ± 11.35 WIB)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Agenda Ekskul / Hari Sabtu</label>
+              <input type="text" id="sch-saturday-note" onchange="calculateSchedulePreview()" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Simulasi Senin-Kamis & Jumat -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-5 bg-indigo-950 text-white flex items-center justify-between">
+              <div>
+                <h3 class="font-bold font-display text-base">Blok Waktu: Senin – Kamis</h3>
+                <p id="summary-mon-thu" class="text-xs text-indigo-200 mt-0.5">07.00 – 15.15 WIB</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">Full Day KBM</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="py-3 px-4">Waktu</th>
+                    <th class="py-3 px-4">Durasi</th>
+                    <th class="py-3 px-4">Kegiatan / Sesi</th>
+                  </tr>
+                </thead>
+                <tbody id="schedule-mon-thu-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+              <div class="p-4 sm:p-5 bg-emerald-700 text-white flex items-center justify-between">
+                <div>
+                  <h3 class="font-bold font-display text-base">Blok Waktu: Hari Jumat</h3>
+                  <p id="summary-fri" class="text-xs text-emerald-100 mt-0.5">07.00 – 11.35 WIB</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-white/15 text-white text-xs font-bold">Sesi Pendek</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <tr>
+                      <th class="py-3 px-4">Waktu</th>
+                      <th class="py-3 px-4">Durasi</th>
+                      <th class="py-3 px-4">Kegiatan / Sesi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="schedule-fri-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 rounded-2xl p-5">
+              <h4 class="text-sm font-bold text-indigo-950 dark:text-indigo-200 flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                Analisis Kecukupan JP & Jam Kerja ASN (37,5 Jam/Minggu)
+              </h4>
+              <p id="schedule-jp-analysis" class="text-xs text-indigo-900/80 dark:text-indigo-300/90 mt-2 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 5: LOG OPERASIONAL HARIAN LAPANGAN (4 SUB-TAB)        -->
+      <!-- ========================================================= -->
+      <section id="tab-logs" class="tab-section hidden space-y-6 animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-display">Log Operasional Harian Lapangan</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pencatatan terpadu oleh 6 Koordinator Teknis Lapangan selama pelaksanaan 5 hari kerja.</p>
+            </div>
+            <button onclick="printLogReport()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:opacity-90 text-white text-sm font-semibold flex items-center gap-2 self-start transition">
+              <i data-lucide="printer" class="w-4 h-4"></i> Cetak Rekap Tab Aktif
+            </button>
+          </div>
+
+          <!-- 4 Sub-Tab Lapangan -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="switchLogSubtab('piket')" data-log-tab="piket" class="log-subtab-btn p-3.5 rounded-xl text-left border transition bg-indigo-600 text-white border-indigo-600 shadow-xs">
+              <div class="flex items-center justify-between">
+                <i data-lucide="user-check" class="w-4 h-4"></i>
+                <span id="badge-log-piket" class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/20">0</span>
+              </div>
+              <p class="text-xs font-bold mt-2">1. Jurnal Guru Piket & Jam Kosong</p>
+            </button>
+
+            <button onclick="switchLogSubtab('tatib')" data-log-tab="tatib" class="log-subtab-btn p-3.5 rounded-xl text-left border transition bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700">
+              <div class="flex items-center justify-between">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-500"></i>
+                <span id="badge-log-tatib" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700">0</span>
+              </div>
+              <p class="text-xs font-bold mt-2">2. Kedisiplinan & Tata Tertib</p>
+            </button>
+
+            <button onclick="switchLogSubtab('ibadah')" data-log-tab="ibadah" class="log-subtab-btn p-3.5 rounded-xl text-left border transition bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700">
+              <div class="flex items-center justify-between">
+                <i data-lucide="utensils" class="w-4 h-4 text-emerald-500"></i>
+                <span id="badge-log-ibadah" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700">0</span>
+              </div>
+              <p class="text-xs font-bold mt-2">3. Ibadah & Kantin Sehat/Bekal</p>
+            </button>
+
+            <button onclick="switchLogSubtab('bk')" data-log-tab="bk" class="log-subtab-btn p-3.5 rounded-xl text-left border transition bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700">
+              <div class="flex items-center justify-between">
+                <i data-lucide="heart-handshake" class="w-4 h-4 text-amber-500"></i>
+                <span id="badge-log-bk" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700">0</span>
+              </div>
+              <p class="text-xs font-bold mt-2">4. Konseling BK & Keamanan Sore</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Input Dinamis -->
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+          <h3 id="log-form-title" class="text-base font-bold text-slate-900 dark:text-white font-display mb-4 flex items-center gap-2">
+            <i data-lucide="plus-square" class="w-5 h-5 text-emerald-500"></i>
+            <span>Tambah Catatan</span>
+          </h3>
+          <form id="log-dynamic-form" onsubmit="handleLogSubmit(event)" class="space-y-4"></form>
+        </div>
+
+        <!-- Tabel Riwayat -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">Riwayat Catatan Lapangan</h4>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="log-search-input" oninput="renderLogTable()" placeholder="Cari tanggal, nama, kelas..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead id="log-table-head" class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800"></thead>
+              <tbody id="log-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm text-slate-700 dark:text-slate-300"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 6: GENERATOR DOKUMEN RESMI SIAP CETAK (3 JENIS)        -->
+      <!-- ========================================================= -->
+      <section id="tab-generator" class="tab-section hidden space-y-6 animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-display">Generator Dokumen Resmi Siap Cetak / PDF</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Otomatis menarik Kop Sekolah, nama pejabat 14 koordinator, jadwal 5 HK, dan progres administrasi.</p>
+            </div>
+            <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 self-start transition">
+              <i data-lucide="printer" class="w-4 h-4"></i> Cetak Dokumen / Simpan PDF
+            </button>
+          </div>
+
+          <!-- Pilihan 3 Jenis Dokumen -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switchDocType('sk')" id="btn-doc-sk" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition">
+                1. Draf SK Tim Kerja 5 HK
+              </button>
+              <button onclick="switchDocType('edaran')" id="btn-doc-edaran" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+                2. Surat Edaran Orang Tua/Wali
+              </button>
+              <button onclick="switchDocType('laporan')" id="btn-doc-laporan" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+                3. Laporan Kesiapan ke Dinas
+              </button>
+            </div>
+
+            <label id="sk-tupoksi-option" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer bg-slate-100 dark:bg-slate-800 px-3.5 py-2 rounded-xl">
+              <input type="checkbox" id="toggle-sk-tupoksi" checked onchange="renderDocumentPreview()" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4" />
+              <span>Sertakan Kolom Rincian Tupoksi pada Lampiran SK</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Pratinjau Lembar Kertas Resmi -->
+        <div class="bg-slate-200/80 dark:bg-slate-800/80 p-3 sm:p-6 rounded-2xl border border-slate-300 dark:border-slate-700 overflow-x-auto">
+          <div id="print-area" class="paper-sheet max-w-[215mm] mx-auto p-8 sm:p-12 shadow-xl rounded-sm text-[11pt]"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 7: IDENTITAS SEKOLAH & PENGATURAN GLOBAL              -->
+      <!-- ========================================================= -->
+      <section id="tab-settings" class="tab-section hidden space-y-6 animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs max-w-4xl">
+          <div class="pb-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-display">Identitas Sekolah & Pengaturan Global</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Data di bawah ini digunakan untuk Kop Surat resmi, penandatangan SK, dan header laporan.</p>
+            </div>
+            <button onclick="saveGlobalSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 self-start transition">
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-6">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nama Satuan Pendidikan (SMP)</label>
+              <input type="text" id="set-school-name" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">NPSN Sekolah</label>
+              <input type="text" id="set-school-npsn" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kabupaten / Kota</label>
+              <input type="text" id="set-school-city" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Instansi / Dinas Pendidikan Pembina</label>
+              <input type="text" id="set-school-dinas" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Alamat Lengkap Sekolah</label>
+              <input type="text" id="set-school-address" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nama Kepala Sekolah & Gelar</label>
+              <input type="text" id="set-kepsek-name" placeholder="Otomatis sinkron dengan Jabatan #1" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">NIP Kepala Sekolah</label>
+              <input type="text" id="set-kepsek-nip" placeholder="Otomatis sinkron dengan Jabatan #1" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nomor SK Tim Kerja 5 HK</label>
+              <input type="text" id="set-doc-number" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tanggal Penetapan SK / Surat</label>
+              <input type="text" id="set-doc-date" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tahun Pelajaran</label>
+              <input type="text" id="set-school-year" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Semester</label>
+              <select id="set-school-semester" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Ganjil">Semester Ganjil (I)</option>
+                <option value="Genap">Semester Genap (II)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC & DATA                                   -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'SIM_5HK_SMP_PRO_V2';
+    const THEME_KEY = 'SIM_5HK_THEME';
+
+    // Data 14 Koordinator Lengkap
+    const DEFAULT_TEAM = [
+      {
+        id: 1,
+        group: 'Unsur Pimpinan & Inti',
+        role: 'Penanggung Jawab (Kepala Sekolah)',
+        name: '',
+        nip: '',
+        pokok: 'Bertanggung jawab penuh atas kebijakan, perencanaan, pelaksanaan, pengawasan, dan evaluasi sistem lima hari kerja di satuan pendidikan.',
+        tasks: [
+          'Menerbitkan Surat Keputusan (SK) Susunan Tim Kerja Lima Hari Kerja SMP.',
+          'Berkoordinasi dengan Dinas Pendidikan, Pengawas Pembina, dan Komite Sekolah terkait kesiapan teknis dan regulasi.',
+          'Menetapkan jam masuk, jam istirahat, jam pulang, serta kebijakan kegiatan hari Sabtu.',
+          'Melakukan supervisi dan evaluasi berkala terhadap efektivitas pelaksanaan 5 hari kerja.'
+        ]
+      },
+      {
+        id: 2,
+        group: 'Unsur Pimpinan & Inti',
+        role: 'Ketua Tim (Waka Kurikulum)',
+        name: '',
+        nip: '',
+        pokok: 'Mengoordinasikan seluruh perancangan jadwal pelajaran, beban kerja guru, dan keterlaksanaan proses pembelajaran dari Senin hingga Jumat.',
+        tasks: [
+          'Menyusun struktur jadwal KBM (Senin–Jumat) tanpa mengurangi alokasi JP intrakurikuler maupun kokurikuler (P5).',
+          'Memastikan pemenuhan beban kerja guru (24–40 JP) dan pemenuhan kewajiban jam kerja ASN/Non-ASN (37,5 jam per minggu).',
+          'Mengatur penempatan jadwal mata pelajaran berat (Matematika/IPA) agar proporsional dan tidak menumpuk di jam rawan lelah (siang/sore).',
+          'Mengoordinasikan seluruh koordinator bidang dalam rapat evaluasi rutin.'
+        ]
+      },
+      {
+        id: 3,
+        group: 'Unsur Pimpinan & Inti',
+        role: 'Sekretaris (Kepala Tata Usaha)',
+        name: '',
+        nip: '',
+        pokok: 'Mengelola seluruh administrasi, persuratan, pendataan kehadiran, dan pelaporan tim kerja.',
+        tasks: [
+          'Menyiapkan dokumen pendukung kebijakan 5 hari kerja (SK Tim, berita acara rapat, surat edaran resmi untuk orang tua/wali murid).',
+          'Mengatur sistem presensi harian (fingerprint/aplikasi/manual) bagi guru, tendik, dan siswa sesuai jadwal 5 hari kerja.',
+          'Mengatur pembagian jadwal piket staf Tata Usaha agar pelayanan administrasi tetap berjalan efektif.',
+          'Menyusun laporan berkala pelaksanaan 5 hari kerja untuk dilaporkan ke Dinas Pendidikan.'
+        ]
+      },
+      {
+        id: 4,
+        group: 'Unsur Pimpinan & Inti',
+        role: 'Bendahara (Bendahara Sekolah / BOS)',
+        name: '',
+        nip: '',
+        pokok: 'Mengelola anggaran operasional pendukung kegiatan lima hari kerja sesuai regulasi keuangan sekolah.',
+        tasks: [
+          'Merencanakan dan mengalokasikan anggaran pendukung operasional sekolah hingga sore hari (listrik, air, kebersihan, dan kebutuhan piket).',
+          'Mengelola administrasi keuangan terkait kegiatan pengembangan diri/ekstrakurikuler dan pembiasaan karakter.',
+          'Menyusun laporan pertanggungjawaban keuangan secara transparan dan akuntabel.'
+        ]
+      },
+      {
+        id: 5,
+        group: 'Unsur Koordinator Bidang Utama',
+        role: 'Koordinator Kurikulum & Penjadwalan (Staf Kurikulum)',
+        name: '',
+        nip: '',
+        pokok: 'Menangani teknis operasional penyusunan jadwal pelajaran, jadwal P5, dan pemantauan jam mengajar.',
+        tasks: [
+          'Menyusun jadwal distribusi guru mengajar dan jadwal blok/reguler untuk Projek Penguatan Profil Pelajar Pancasila (P5).',
+          'Menyiapkan perangkat administrasi monitoring keterlaksanaan KBM harian.',
+          'Mencatat dan melaporkan jika terjadi kekosongan jam mengajar untuk segera ditindaklanjuti oleh guru piket.'
+        ]
+      },
+      {
+        id: 6,
+        group: 'Unsur Koordinator Bidang Utama',
+        role: 'Koordinator Kesiswaan & Ekstrakurikuler (Waka Kesiswaan)',
+        name: '',
+        nip: '',
+        pokok: 'Mengatur seluruh aktivitas non-akademik, pembiasaan karakter, dan pengembangan bakat siswa.',
+        tasks: [
+          'Menyusun jadwal kegiatan ekstrakurikuler (Pramuka, OSIS, olahraga, seni, dll.) pada sore hari setelah KBM atau pada hari Sabtu (bersifat pilihan/tidak wajib).',
+          'Mengatur jadwal kegiatan pembiasaan (upacara bendera, literasi pagi, senam bersama, dan apel pulang).',
+          'Mengoordinasikan program kerja OSIS dan MPK untuk mendukung kelancaran transisi 5 hari kerja.'
+        ]
+      },
+      {
+        id: 7,
+        group: 'Unsur Koordinator Bidang Utama',
+        role: 'Koordinator Sarana dan Prasarana (Waka Sarpras)',
+        name: '',
+        nip: '',
+        pokok: 'Memastikan seluruh fasilitas fisik sekolah siap, aman, dan nyaman digunakan dari pagi hingga sore hari.',
+        tasks: [
+          'Memastikan kelayakan ruang kelas (pencahayaan, ventilasi udara/kipas/AC, dan kelistrikan) untuk aktivitas belajar seharian.',
+          'Menjamin ketersediaan air bersih dan kebersihan toilet/sanitasi sepanjang hari.',
+          'Mengoptimalkan hari Sabtu sebagai jadwal khusus pemeliharaan, perbaikan sarana, dan kebersihan menyeluruh lingkungan sekolah.'
+        ]
+      },
+      {
+        id: 8,
+        group: 'Unsur Koordinator Bidang Utama',
+        role: 'Koordinator Humas & Kemitraan (Waka Humas)',
+        name: '',
+        nip: '',
+        pokok: 'Menjadi jembatan komunikasi antara sekolah, orang tua/wali murid, komite, dan masyarakat sekitar.',
+        tasks: [
+          'Melakukan sosialisasi teknis 5 hari kerja kepada orang tua/wali murid (jadwal masuk/pulang, aturan bekal/makan siang, dan teknis penjemputan).',
+          'Menampung umpan balik, saran, atau keluhan dari wali murid maupun warga sekitar terkait dampak jam pulang sore.',
+          'Membangun kemitraan dengan pihak luar (Puskesmas, Kepolisian/Babinsa, atau instansi terkait) untuk mendukung program sekolah.'
+        ]
+      },
+      {
+        id: 9,
+        group: 'Unsur Koordinator Teknis Lapangan',
+        role: 'Koordinator Kedisiplinan & Tata Tertib (Ketua Tim Tatib)',
+        name: '',
+        nip: '',
+        pokok: 'Menegakkan aturan, tata tertib sekolah, serta membentuk budaya disiplin siswa dari jam masuk pagi hingga jam pulang sore.',
+        tasks: [
+          'Menyesuaikan pedoman tata tertib siswa (aturan jam masuk, izin keluar lingkungan sekolah saat istirahat siang/ishoma, dan batas waktu kepulangan sore).',
+          'Melakukan pemeriksaan ketertiban atribut seragam, kerapian, dan kepatuhan aturan sekolah secara berkala.',
+          'Mencatat, memverifikasi, dan memberikan pembinaan edukatif/sanksi terukur terhadap pelanggaran disiplin siswa (keterlambatan atau membolos di jam siang/sore).',
+          'Berkoordinasi dengan Wali Kelas, Guru Piket, dan Guru BK terkait tindak lanjut siswa yang memiliki catatan pelanggaran berulang.'
+        ]
+      },
+      {
+        id: 10,
+        group: 'Unsur Koordinator Teknis Lapangan',
+        role: 'Koordinator Keagamaan & Pembiasaan Ibadah (Guru PAI / Pembina Rohis)',
+        name: '',
+        nip: '',
+        pokok: 'Mengatur pelaksanaan ibadah harian siswa dan guru selama jam istirahat siang/sore.',
+        tasks: [
+          'Mengatur jadwal dan teknis pelaksanaan salat Dzuhur (dan Ashar jika jam pulang melewati waktu Ashar) secara berjamaah atau bergilir sesuai kapasitas tempat ibadah.',
+          'Mengatur jadwal petugas (imam, muazin, kultum/tausiyah singkat) dari unsur guru maupun siswa.',
+          'Mengoordinasikan kegiatan keagamaan bagi siswa non-Muslim sesuai keyakinan masing-masing.'
+        ]
+      },
+      {
+        id: 11,
+        group: 'Unsur Koordinator Teknis Lapangan',
+        role: 'Koordinator Kantin Sehat, Konsumsi & Gizi (Pembina UKS / Tim Adiwiyata)',
+        name: '',
+        nip: '',
+        pokok: 'Mengawasi ketersediaan makanan sehat dan higienis untuk kebutuhan makan siang siswa di sekolah.',
+        tasks: [
+          'Mengatur tata kelola kantin sekolah agar mampu menyediakan menu makan siang yang sehat, bergizi, terjangkau, dan bebas bahan berbahaya.',
+          'Mengampanyekan gerakan membawa bekal makanan sehat dan botol minum (tumbler) dari rumah guna mengurangi antrean kantin dan sampah plastik.',
+          'Mengawasi kebersihan area kantin dan pengelolaan sampah sisa makanan saat jam istirahat kedua (ishoma).'
+        ]
+      },
+      {
+        id: 12,
+        group: 'Unsur Koordinator Teknis Lapangan',
+        role: 'Koordinator Guru Piket Harian (Koordinator Piket)',
+        name: '',
+        nip: '',
+        pokok: 'Mengendalikan ketertiban operasional pembelajaran harian secara langsung dari jam masuk hingga jam pulang.',
+        tasks: [
+          'Mengoordinasikan jadwal guru piket harian (pagi, siang, dan sore).',
+          'Menyambut kedatangan siswa di gerbang pagi hari dan mendata keterlambatan bersama Tim Tatib.',
+          'Mengisi atau memberikan tugas pada kelas yang gurunya berhalangan hadir, terutama pada jam-jam terakhir (siang/sore).',
+          'Mengawal proses kepulangan siswa di sore hari agar tertib meninggalkan area sekolah.'
+        ]
+      },
+      {
+        id: 13,
+        group: 'Unsur Koordinator Teknis Lapangan',
+        role: 'Koordinator Bimbingan dan Konseling / BK (Koordinator Guru BK)',
+        name: '',
+        nip: '',
+        pokok: 'Memberikan pendampingan psikologis dan memantau tingkat kejenuhan (burnout) siswa selama masa adaptasi 5 hari kerja.',
+        tasks: [
+          'Melakukan pemetaan dan pendampingan bagi siswa yang mengalami kesulitan adaptasi fisik maupun mental akibat jam belajar yang lebih panjang.',
+          'Melakukan konseling individual/kelompok terhadap siswa yang mengalami penurunan motivasi atau masalah perilaku di jam-jam sore.',
+          'Memberikan masukan kepada tim kurikulum terkait dinamika psikologis siswa di jam pelajaran terakhir.'
+        ]
+      },
+      {
+        id: 14,
+        group: 'Unsur Koordinator Teknis Lapangan',
+        role: 'Koordinator Keamanan & Ketertiban Lingkungan (Kepala Satpam / Koordinator Keamanan)',
+        name: '',
+        nip: '',
+        pokok: 'Menjamin keamanan fisik lingkungan sekolah, kelancaran lalu lintas saat jam pulang sore, dan keselamatan siswa.',
+        tasks: [
+          'Mengatur arus lalu lintas kendaraan penjemput dan siswa yang menyeberang jalan saat jam pulang sore (sekitar pukul 15.00–15.30).',
+          'Memastikan gerbang sekolah terkunci selama jam efektif belajar dan mengawasi akses keluar-masuk tamu.',
+          'Melakukan patroli keamanan di area sudut sekolah (kantin, belakang kelas, area parkir) selama jam istirahat maupun setelah kegiatan ekstrakurikuler selesai.'
+        ]
+      }
+    ];
+
+    // Data 22 Checklist Dokumen Administrasi (terhubung ke teamId untuk PIC otomatis)
+    const DEFAULT_CHECKLIST = [
+      { id: 'doc-1', category: 'legalitas', catLabel: 'Legalitas & Kebijakan', title: 'Surat Keputusan (SK) Tim Kerja Lima Hari Kerja SMP', teamId: 1, fallbackPic: 'Kepala Sekolah & Kepala TU', status: 'belum', note: '' },
+      { id: 'doc-2', category: 'legalitas', catLabel: 'Legalitas & Kebijakan', title: 'Berita Acara Rapat Sosialisasi & Kesepakatan Komite/Dewan Guru', teamId: 3, fallbackPic: 'Sekretaris / Kepala TU', status: 'belum', note: '' },
+      { id: 'doc-3', category: 'legalitas', catLabel: 'Legalitas & Kebijakan', title: 'Surat Permohonan Rekomendasi / Pemberitahuan ke Dinas Pendidikan', teamId: 1, fallbackPic: 'Kepala Sekolah & TU', status: 'belum', note: '' },
+      { id: 'doc-4', category: 'legalitas', catLabel: 'Legalitas & Kebijakan', title: 'Surat Edaran Resmi untuk Orang Tua/Wali Murid (Jadwal & Teknis Bekal)', teamId: 8, fallbackPic: 'Waka Humas & TU', status: 'belum', note: '' },
+      { id: 'doc-5', category: 'legalitas', catLabel: 'Legalitas & Kebijakan', title: 'Revisi Dokumen Kurikulum Satuan Pendidikan (KSP/KOSP)', teamId: 2, fallbackPic: 'Waka Kurikulum', status: 'belum', note: '' },
+      { id: 'doc-6', category: 'legalitas', catLabel: 'Legalitas & Kebijakan', title: 'Revisi Pedoman Tata Tertib Peserta Didik (Aturan Ishoma & Pulang Sore)', teamId: 9, fallbackPic: 'Koordinator Tatib', status: 'belum', note: '' },
+
+      { id: 'doc-7', category: 'kurikulum', catLabel: 'Kurikulum & Pembelajaran', title: 'Struktur Jadwal Pelajaran Senin–Jumat (dengan 2x Istirahat)', teamId: 5, fallbackPic: 'Koordinator Kurikulum', status: 'belum', note: '' },
+      { id: 'doc-8', category: 'kurikulum', catLabel: 'Kurikulum & Pembelajaran', title: 'Jadwal Pelaksanaan Projek Penguatan Profil Pelajar Pancasila (P5)', teamId: 5, fallbackPic: 'Koordinator Kurikulum', status: 'belum', note: '' },
+      { id: 'doc-9', category: 'kurikulum', catLabel: 'Kurikulum & Pembelajaran', title: 'Daftar Pembagian Tugas Mengajar & Ekuivalensi Beban Kerja (24–40 JP)', teamId: 2, fallbackPic: 'Waka Kurikulum', status: 'belum', note: '' },
+      { id: 'doc-10', category: 'kurikulum', catLabel: 'Kurikulum & Pembelajaran', title: 'Rekapitulasi Kehadiran & Pemenuhan Jam Kerja ASN/Non-ASN (37,5 Jam/Minggu)', teamId: 3, fallbackPic: 'Kepala Tata Usaha', status: 'belum', note: '' },
+      { id: 'doc-11', category: 'kurikulum', catLabel: 'Kurikulum & Pembelajaran', title: 'Jurnal Keterlaksanaan KBM Harian / Monitoring Kelas Jam Akhir', teamId: 5, fallbackPic: 'Koordinator Kurikulum', status: 'belum', note: '' },
+
+      { id: 'doc-12', category: 'operasional', catLabel: 'Operasional Lapangan', title: 'Jadwal Piket Harian Guru & Staf Tata Usaha (Sesi Pagi, Siang, Sore)', teamId: 12, fallbackPic: 'Koordinator Piket', status: 'belum', note: '' },
+      { id: 'doc-13', category: 'operasional', catLabel: 'Operasional Lapangan', title: 'Buku Jurnal Guru Piket & Rekap Kekosongan Jam Mengajar', teamId: 12, fallbackPic: 'Koordinator Piket', status: 'belum', note: '' },
+      { id: 'doc-14', category: 'operasional', catLabel: 'Operasional Lapangan', title: 'Buku Catatan Kedisiplinan & Tata Tertib Siswa', teamId: 9, fallbackPic: 'Koordinator Tatib', status: 'belum', note: '' },
+      { id: 'doc-15', category: 'operasional', catLabel: 'Operasional Lapangan', title: 'Jadwal Petugas Ibadah Harian / Salat Berjamaah (Imam, Muazin, Kultum)', teamId: 10, fallbackPic: 'Koordinator Keagamaan', status: 'belum', note: '' },
+      { id: 'doc-16', category: 'operasional', catLabel: 'Operasional Lapangan', title: 'Daftar Pemantauan Kantin Sehat & Gerakan Bawa Bekal/Tumbler', teamId: 11, fallbackPic: 'Koordinator Kantin/UKS', status: 'belum', note: '' },
+      { id: 'doc-17', category: 'operasional', catLabel: 'Operasional Lapangan', title: 'Buku Peta Kerawanan & Layanan Konseling Adaptasi BK', teamId: 13, fallbackPic: 'Koordinator BK', status: 'belum', note: '' },
+      { id: 'doc-18', category: 'operasional', catLabel: 'Operasional Lapangan', title: 'Buku Log Keamanan Satpam & Kontrol Arus Penjemputan Sore', teamId: 14, fallbackPic: 'Koordinator Keamanan', status: 'belum', note: '' },
+
+      { id: 'doc-19', category: 'evaluasi', catLabel: 'Kesiswaan & Sarpras', title: 'Jadwal & Daftar Hadir Kegiatan Ekstrakurikuler (Sore / Sabtu Pilihan)', teamId: 6, fallbackPic: 'Waka Kesiswaan', status: 'belum', note: '' },
+      { id: 'doc-20', category: 'evaluasi', catLabel: 'Kesiswaan & Sarpras', title: 'Jadwal Pemeliharaan & Kebersihan Sarpras (Optimalisasi Hari Sabtu)', teamId: 7, fallbackPic: 'Waka Sarpras', status: 'belum', note: '' },
+      { id: 'doc-21', category: 'evaluasi', catLabel: 'Kesiswaan & Sarpras', title: 'Instrumen Survei / Angket Evaluasi 5 HK (Siswa, Guru & Wali Murid)', teamId: 8, fallbackPic: 'Waka Humas & Kurikulum', status: 'belum', note: '' },
+      { id: 'doc-22', category: 'evaluasi', catLabel: 'Kesiswaan & Sarpras', title: 'Laporan Berkala Pelaksanaan Lima Hari Kerja untuk Dinas Pendidikan', teamId: 3, fallbackPic: 'Sekretaris / Kepala TU', status: 'belum', note: '' }
+    ];
+
+    function getInitialState() {
+      return {
+        schoolInfo: {
+          name: 'SMP Negeri 1 Harapan Bangsa',
+          npsn: '20219876',
+          dinas: 'Dinas Pendidikan dan Kebudayaan',
+          city: 'Kota Cirebon',
+          address: 'Jl. Pendidikan No. 45, Kec. Kesambi, Kota Cirebon, Jawa Barat 45134',
+          docNumber: '421.3 / 148 / SMPN1 / VII / 2026',
+          docDate: '13 Juli 2026',
+          year: '2026/2027',
+          semester: 'Ganjil'
+        },
+        team: JSON.parse(JSON.stringify(DEFAULT_TEAM)),
+        checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
+        logs: {
+          piket: [],
+          tatib: [],
+          ibadah: [],
+          bk: []
+        },
+        schedule: {
+          startTime: '07:00',
+          jpDuration: 40,
+          morningHabit: 15,
+          jpMonThu: 9,
+          break1: 20,
+          break2: 40,
+          jpFri: 6,
+          saturdayNote: 'Libur KBM (Ekstrakurikuler Pilihan, Kombel Guru & Pemeliharaan Sarpras)',
+          computedMonThuRange: '07.00 – 15.15 WIB',
+          computedBreak1Range: '09.55 – 10.15 WIB',
+          computedBreak2Range: '12.15 – 12.55 WIB',
+          computedFriRange: '07.00 – 11.35 WIB'
+        }
+      };
+    }
+
+    function getDemoState() {
+      const demo = getInitialState();
+      const today = new Date().toISOString().split('T')[0];
+      const people = [
+        { name: 'Drs. H. Ahmad Fauzi, M.Pd.', nip: 'NIP. 19710412 199702 1 003' },
+        { name: 'Siti Rahmawati, S.Pd., M.Pd.', nip: 'NIP. 19780821 200312 2 005' },
+        { name: 'Budi Santoso, S.A.P.', nip: 'NIP. 19751109 200003 1 004' },
+        { name: 'Rina Marlina, S.E.', nip: 'NIP. 19820315 200902 2 007' },
+        { name: 'Dedi Kurniawan, S.Pd.', nip: 'NIP. 19850610 201001 1 012' },
+        { name: 'Hendra Wijaya, S.Pd., M.Or.', nip: 'NIP. 19800917 200604 1 008' },
+        { name: 'Ir. Bambang Sutrisno, S.T.', nip: 'NIP. 19790228 200801 1 006' },
+        { name: 'Dra. Hj. Nurhayati', nip: 'NIP. 19741205 199903 2 002' },
+        { name: 'Agus Setiawan, S.Pd.', nip: 'NIP. 19840719 200902 1 003' },
+        { name: 'Ust. Muhammad Ridwan, S.Pd.I.', nip: 'NIP. 19870522 201402 1 001' },
+        { name: 'Dewi Anggraini, S.Pd.', nip: 'NIP. 19890114 201503 2 004' },
+        { name: 'Yuniarti, S.Pd.', nip: 'NIP. 19830430 200801 2 009' },
+        { name: 'Nadia Putri Lestari, S.Pd., Kons.', nip: 'NIP. 19910811 201903 2 011' },
+        { name: 'Suryadi', nip: 'NUPTK. 4538761663200012' }
+      ];
+
+      demo.team.forEach((m, i) => {
+        m.name = people[i].name;
+        m.nip = people[i].nip;
+      });
+
+      demo.checklist.forEach((doc, i) => {
+        if (i < 16) {
+          doc.status = 'selesai';
+          doc.note = 'Diverifikasi & diarsipkan di folder TU.';
+        } else if (i < 20) {
+          doc.status = 'proses';
+          doc.note = 'Tahap finalisasi koordinator bidang.';
+        } else {
+          doc.status = 'belum';
+        }
+      });
+
+      demo.logs.piket = [
+        { id: 101, date: today, jam: 'JP 8–9 (13.35–14.55)', kelas: 'VIII-B', guru: 'Dra. Endang S.', pengganti: 'Yuniarti, S.Pd. (Tugas LKS)', ket: 'Guru mengikuti MGMP Kabupaten, kelas kondusif hingga bel pulang.' },
+        { id: 102, date: '2026-12-14', jam: 'JP 6–7 (11.35–12.55)', kelas: 'VII-D', guru: 'Rizky Pratama, S.Pd.', pengganti: 'Agus Setiawan, S.Pd.', ket: 'Izin dinas luar, siswa mengerjakan modul literasi.' }
+      ];
+      demo.logs.tatib = [
+        { id: 201, date: today, siswa: 'Fajar Ramadhan', kelas: 'IX-A', jenis: 'Terlambat Pagi (07.12 WIB)', tindakLanjut: 'Pembinaan edukatif & pencatatan buku kendali disiplin.' },
+        { id: 202, date: '2026-12-14', siswa: 'Dimas Saputra', kelas: 'VIII-C', jenis: 'Keluar Gerbang Saat Ishoma Tanpa Izin', tindakLanjut: 'Pembinaan Tim Tatib & pemberitahuan Wali Kelas.' }
+      ];
+      demo.logs.ibadah = [
+        { id: 301, date: today, kegiatan: 'Dzuhur Berjamaah & Gerakan Bawa Bekal', petugas: 'Imam: Ust. M. Ridwan | Muazin: Rafi (IX-B)', kantin: 'Kantin Higienis (Bebas 5P) • 84% Siswa Bawa Bekal', ket: 'Salat berjamaah tertib 2 gelombang, antrean kantin lancar.' },
+        { id: 302, date: '2026-12-14', kegiatan: 'Dzuhur Berjamaah & Pendampingan Non-Muslim', petugas: 'Imam: Hendra Wijaya | Pendamping: Dewi A.', kantin: 'Kantin Bersih • 80% Siswa Bawa Tumbler', ket: 'Sampah plastik berkurang signifikan.' }
+      ];
+      demo.logs.bk = [
+        { id: 401, date: today, kategori: 'Konseling Adaptasi 5 HK', subjek: '3 Siswa Kelas VII-A (Kelelahan Jam Akhir)', tindakan: 'Sesi ice-breaking & konseling kelompok ringan oleh Guru BK.', status: 'Terkendali & Nyaman' },
+        { id: 402, date: today, kategori: 'Keamanan & Lalu Lintas Pulang', subjek: 'Pengawalan Gerbang Utama (15.10–15.40 WIB)', tindakan: 'Pengaturan jalur penjemput roda 2 & 4 bersama Satpam.', status: 'Aman & Lancar' }
+      ];
+
+      return demo;
+    }
+
+    let appState = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) { console.error(e); }
+      return getInitialState();
+    })();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) { console.error(e); }
+    }
+
+    // Theme Management (Dark/Light Mode)
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      renderCharts();
+    }
+
+    // State UI
+    let currentTab = 'dashboard';
+    let currentTeamFilter = 'all';
+    let currentChecklistFilter = 'all';
+    let currentDocType = 'sk';
+    let currentLogSubtab = 'piket';
+    let editingMemberId = null;
+    let jpChartInstance = null;
+    let logsChartInstance = null;
+
+    // =========================================================
+    // NOTIFIKASI, MODAL & BACKUP JSON
+    // =========================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? 'bg-emerald-600' : type === 'info' ? 'bg-indigo-600' : 'bg-rose-600';
+      const icon = type === 'success' ? 'check-circle-2' : type === 'info' ? 'info' : 'alert-circle';
+
+      toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium pointer-events-auto animate-slide-up`;
+      toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      okBtn.onclick = () => { close(); onConfirm(); };
+      cancelBtn.onclick = close;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function loadDemoDataPrompt() {
+      openConfirmModal(
+        'Muat Data Simulasi Lengkap?',
+        'Mengisi nama 14 koordinator, progres 22 dokumen administrasi, serta contoh jurnal piket, tatib, ibadah/kantin, dan BK untuk melihat simulasi penuh.',
+        () => {
+          appState = getDemoState();
+          saveState();
+          refreshAllViews();
+          showToast('Data simulasi lengkap berhasil dimuat!');
+        }
+      );
+    }
+
+    function resetAllDataPrompt() {
+      openConfirmModal(
+        'Reset Semua Data ke Default?',
+        'Seluruh nama koordinator, checklist dokumen, dan catatan log harian di browser ini akan dikembalikan ke kondisi awal kosong.',
+        () => {
+          appState = getInitialState();
+          saveState();
+          refreshAllViews();
+          showToast('Data berhasil direset ke kondisi awal.', 'info');
+        }
+      );
+    }
+
+    function exportJsonBackup() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeSchoolName = appState.schoolInfo.name.replace(/[^a-zA-Z0-9]/g, '_');
+      const dateStamp = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `Backup_SIM5HK_${safeSchoolName}_${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('File backup JSON berhasil diunduh!');
+    }
+
+    function handleImportJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.schoolInfo && Array.isArray(parsed.team) && Array.isArray(parsed.checklist)) {
+            appState = parsed;
+            saveState();
+            refreshAllViews();
+            showToast('Data dari file backup JSON berhasil dipulihkan!');
+          } else {
+            showToast('Format file JSON tidak valid untuk SIM-5HK.', 'error');
+          }
+        } catch (err) {
+          showToast('Gagal membaca file JSON.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function toggleGithubModal(show) {
+      const modal = document.getElementById('github-modal');
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      lucide.createIcons();
+    }
+
+    function downloadSelfHtml() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('File index.html berhasil diunduh & siap diunggah ke GitHub!');
+    }
+
+    // =========================================================
+    // NAVIGASI SIDEBAR
+    // =========================================================
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+    function toggleMobileSidebar(show) {
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        sidebarBackdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      }
+    }
+
+    mobileMenuBtn.addEventListener('click', () => toggleMobileSidebar(true));
+    closeSidebarBtn.addEventListener('click', () => toggleMobileSidebar(false));
+    sidebarBackdrop.addEventListener('click', () => toggleMobileSidebar(false));
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabName) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all';
+        }
+      });
+
+      toggleMobileSidebar(false);
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'team') renderTeam();
+      if (tabName === 'checklist') renderChecklist();
+      if (tabName === 'schedule') calculateSchedulePreview();
+      if (tabName === 'logs') renderLogSection();
+      if (tabName === 'generator') renderDocumentPreview();
+      if (tabName === 'settings') populateSettingsInputs();
+    }
+
+    function openGeneratorDirect(docType) {
+      switchTab('generator');
+      switchDocType(docType);
+    }
+
+    // =========================================================
+    // 1. DASHBOARD & CHARTS
+    // =========================================================
+    function renderDashboard() {
+      const info = appState.schoolInfo;
+      document.getElementById('sidebar-school-name').textContent = info.name;
+      document.getElementById('sidebar-school-meta').textContent = `TA ${info.year} • Semester ${info.semester}`;
+
+      // Team Badge & KPI
+      const filledTeam = appState.team.filter(m => m.name && m.name.trim() !== '').length;
+      document.getElementById('kpi-team-filled').textContent = filledTeam;
+      document.getElementById('nav-team-badge').textContent = `${filledTeam}/14`;
+
+      // Checklist Badge & KPI
+      const totalDocs = appState.checklist.length;
+      const doneDocs = appState.checklist.filter(d => d.status === 'selesai').length;
+      const pctDocs = totalDocs ? Math.round((doneDocs / totalDocs) * 100) : 0;
+      document.getElementById('kpi-doc-percent').textContent = `${pctDocs}%`;
+      document.getElementById('kpi-doc-count').textContent = `(${doneDocs}/${totalDocs} Dokumen)`;
+      document.getElementById('kpi-doc-bar').style.width = `${pctDocs}%`;
+      document.getElementById('nav-doc-badge').textContent = `${pctDocs}%`;
+
+      // Logs Badge & KPI
+      const today = new Date().toISOString().split('T')[0];
+      const allLogs = [
+        ...appState.logs.piket,
+        ...appState.logs.tatib,
+        ...appState.logs.ibadah,
+        ...appState.logs.bk
+      ];
+      const todayLogs = allLogs.filter(l => l.date === today).length;
+      document.getElementById('kpi-logs-total').textContent = allLogs.length;
+      document.getElementById('kpi-logs-today').textContent = `${todayLogs} Hari Ini`;
+      document.getElementById('nav-log-badge').textContent = allLogs.length;
+
+      // Schedule KPI
+      const sch = appState.schedule;
+      const totalJP = (sch.jpMonThu * 4) + sch.jpFri;
+      document.getElementById('kpi-total-jp').textContent = `${totalJP} JP`;
+      document.getElementById('kpi-schedule-range').textContent = `Senin–Kamis: ${sch.computedMonThuRange}`;
+
+      // Progres 4 Kategori
+      const cats = [
+        { key: 'legalitas', label: '1. Legalitas & Kebijakan', color: 'bg-indigo-600' },
+        { key: 'kurikulum', label: '2. Kurikulum & Pembelajaran', color: 'bg-emerald-500' },
+        { key: 'operasional', label: '3. Operasional Lapangan', color: 'bg-amber-500' },
+        { key: 'evaluasi', label: '4. Kesiswaan & Sarpras', color: 'bg-sky-500' }
+      ];
+      document.getElementById('dashboard-category-progress').innerHTML = cats.map(c => {
+        const items = appState.checklist.filter(d => d.category === c.key);
+        const done = items.filter(d => d.status === 'selesai').length;
+        const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="flex items-center justify-between text-xs font-bold mb-2">
+              <span class="text-slate-800 dark:text-slate-200">${c.label}</span>
+              <span class="text-slate-600 dark:text-slate-400">${done}/${items.length} (${pct}%)</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+              <div class="${c.color} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderCharts();
+      lucide.createIcons();
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
+
+      const sch = appState.schedule;
+      const intraMonThu = Math.max(0, sch.jpMonThu - 2);
+      const p5MonThu = Math.min(2, sch.jpMonThu);
+      const intraFri = Math.max(0, sch.jpFri - 1);
+      const p5Fri = Math.min(1, sch.jpFri);
+
+      // Chart 1: Distribusi JP
+      const ctx1 = document.getElementById('chart-jp-distribution');
+      if (ctx1) {
+        if (jpChartInstance) jpChartInstance.destroy();
+        jpChartInstance = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'],
+            datasets: [
+              {
+                label: 'Intrakurikuler (JP)',
+                data: [intraMonThu, intraMonThu, intraMonThu, intraMonThu, intraFri],
+                backgroundColor: '#4f46e5',
+                borderRadius: 6
+              },
+              {
+                label: 'Kokurikuler / P5 (JP)',
+                data: [p5MonThu, p5MonThu, p5MonThu, p5MonThu, p5Fri],
+                backgroundColor: '#10b981',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: textColor, font: { family: 'Inter', size: 11 } } }
+            },
+            scales: {
+              x: { stacked: true, ticks: { color: textColor }, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, max: 12, ticks: { color: textColor, stepSize: 2 }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      // Chart 2: Rekap Log Koordinator
+      const ctx2 = document.getElementById('chart-logs-summary');
+      if (ctx2) {
+        if (logsChartInstance) logsChartInstance.destroy();
+        const counts = [
+          appState.logs.piket.length,
+          appState.logs.tatib.length,
+          appState.logs.ibadah.length,
+          appState.logs.bk.length
+        ];
+        const hasData = counts.some(c => c > 0);
+        logsChartInstance = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: ['Guru Piket', 'Kedisiplinan & Tatib', 'Ibadah & Kantin', 'BK & Keamanan'],
+            datasets: [{
+              data: hasData ? counts : [1, 1, 1, 1],
+              backgroundColor: hasData
+                ? ['#4f46e5', '#f43f5e', '#10b981', '#f59e0b']
+                : ['rgba(148,163,184,0.25)', 'rgba(148,163,184,0.25)', 'rgba(148,163,184,0.25)', 'rgba(148,163,184,0.25)'],
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { color: textColor, font: { family: 'Inter', size: 11 }, padding: 14 }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => hasData ? ` ${ctx.label}: ${ctx.raw} Catatan` : ` ${ctx.label}: 0 Catatan (Kosong)`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================
+    // 2. DIREKTORI 14 KOORDINATOR & TUPOKSI
+    // =========================================================
+    function setTeamFilter(filterVal) {
+      currentTeamFilter = filterVal;
+      document.querySelectorAll('.team-filter-btn').forEach(btn => {
+        if (btn.dataset.teamFilter === filterVal) {
+          btn.className = 'team-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'team-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        }
+      });
+      renderTeam();
+    }
+
+    function renderTeam() {
+      const search = (document.getElementById('team-search-input').value || '').toLowerCase();
+      const container = document.getElementById('team-container');
+
+      const groups = [
+        { key: 'Unsur Pimpinan & Inti', title: 'A. Unsur Pimpinan & Inti', sub: 'Pengambil kebijakan, pengendali kurikulum, administrasi TU, dan anggaran BOS.', badge: 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300' },
+        { key: 'Unsur Koordinator Bidang Utama', title: 'B. Unsur Koordinator Bidang Utama', sub: 'Koordinator penjadwalan, kesiswaan/ekskul, sarpras, dan komunikasi wali murid.', badge: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300' },
+        { key: 'Unsur Koordinator Teknis Lapangan', title: 'C. Unsur Koordinator Teknis Lapangan', sub: 'Pengendali ketertiban harian, tatib, ibadah, kantin sehat, piket, BK, dan keamanan.', badge: 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300' }
+      ];
+
+      container.innerHTML = groups
+        .filter(g => currentTeamFilter === 'all' || g.key === currentTeamFilter)
+        .map(g => {
+          const members = appState.team.filter(m =>
+            m.group === g.key &&
+            (m.role.toLowerCase().includes(search) ||
+             (m.name && m.name.toLowerCase().includes(search)) ||
+             m.pokok.toLowerCase().includes(search))
+          );
+
+          if (!members.length) return '';
+
+          const cards = members.map(m => {
+            const hasName = m.name && m.name.trim() !== '';
+            return `
+              <div onclick="openTeamModal(${m.id})" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-indigo-400 transition flex flex-col justify-between group">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${m.id}</span>
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${hasName ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'}">
+                      ${hasName ? 'Pejabat Terisi' : 'Belum Diisi'}
+                    </span>
+                  </div>
+                  <h4 class="font-bold text-slate-900 dark:text-white text-base font-display group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition leading-snug">${m.role}</h4>
+
+                  <div class="mt-3 p-3 rounded-xl ${hasName ? 'bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60' : 'bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-300 dark:border-slate-700'}">
+                    <p class="text-xs font-bold ${hasName ? 'text-indigo-950 dark:text-indigo-200' : 'text-slate-400 italic'}">
+                      ${hasName ? m.name : 'Klik untuk isi nama pejabat...'}
+                    </p>
+                    ${m.nip ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${m.nip}</p>` : ''}
+                  </div>
+
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-3 line-clamp-2 leading-relaxed">
+                    <strong class="text-slate-800 dark:text-slate-200">Tugas Pokok:</strong> ${m.pokok}
+                  </p>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span>Edit & Lihat ${m.tasks.length} Rincian Tupoksi</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200 dark:border-slate-800 pb-2.5">
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-900 dark:text-white font-display">${g.title}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">${g.sub}</p>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full ${g.badge} self-start sm:self-auto">${members.length} Koordinator</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${cards}</div>
+            </div>
+          `;
+        }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openTeamModal(id) {
+      editingMemberId = id;
+      const m = appState.team.find(x => x.id === id);
+      if (!m) return;
+
+      document.getElementById('modal-team-badge').textContent = `${m.group} • Koordinator #${m.id}`;
+      document.getElementById('modal-team-role').textContent = m.role;
+      document.getElementById('input-member-name').value = m.name || '';
+      document.getElementById('input-member-nip').value = m.nip || '';
+      document.getElementById('modal-team-pokok').textContent = m.pokok;
+      document.getElementById('modal-team-tasks').innerHTML = m.tasks.map(t => `
+        <li class="flex items-start gap-2.5 bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg border border-slate-100 dark:border-slate-700/70">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+          <span>${t}</span>
+        </li>
+      `).join('');
+
+      const modal = document.getElementById('team-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeTeamModal() {
+      const modal = document.getElementById('team-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingMemberId = null;
+    }
+
+    function saveTeamMember() {
+      if (!editingMemberId) return;
+      const m = appState.team.find(x => x.id === editingMemberId);
+      if (m) {
+        m.name = document.getElementById('input-member-name').value.trim();
+        m.nip = document.getElementById('input-member-nip').value.trim();
+        saveState();
+        renderTeam();
+        renderDashboard();
+        showToast(`Data ${m.role} berhasil disimpan!`);
+      }
+      closeTeamModal();
+    }
+
+    // =========================================================
+    // 3. CHECKLIST 22 DOKUMEN ADMINISTRASI
+    // =========================================================
+    function setChecklistFilter(cat) {
+      currentChecklistFilter = cat;
+      document.querySelectorAll('.cl-filter-btn').forEach(btn => {
+        if (btn.dataset.clFilter === cat) {
+          btn.className = 'cl-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'cl-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+        }
+      });
+      renderChecklist();
+    }
+
+    function renderChecklist() {
+      const total = appState.checklist.length;
+      const done = appState.checklist.filter(d => d.status === 'selesai').length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('checklist-summary-text').textContent = `${done} / ${total} Selesai (${pct}%)`;
+      document.getElementById('checklist-main-bar').style.width = `${pct}%`;
+
+      const filtered = currentChecklistFilter === 'all'
+        ? appState.checklist
+        : appState.checklist.filter(d => d.category === currentChecklistFilter);
+
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = filtered.map((doc, idx) => {
+        const teamMember = appState.team.find(t => t.id === doc.teamId);
+        const picDisplay = (teamMember && teamMember.name)
+          ? `${teamMember.name} (${doc.fallbackPic})`
+          : doc.fallbackPic;
+
+        const statusClasses = {
+          belum: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700',
+          proses: 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/40',
+          selesai: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40'
+        };
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border ${doc.status === 'selesai' ? 'border-emerald-300/80 dark:border-emerald-500/30' : 'border-slate-200/80 dark:border-slate-800'} shadow-xs transition">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <span class="w-7 h-7 rounded-lg ${doc.status === 'selesai' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'} text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  ${idx + 1}
+                </span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">${doc.catLabel}</span>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                      <i data-lucide="user-check" class="w-3 h-3 text-emerald-500"></i> PIC: <strong>${picDisplay}</strong>
+                    </span>
+                  </div>
+                  <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base ${doc.status === 'selesai' ? 'line-through decoration-emerald-500/60 opacity-75' : ''}">
+                    ${doc.title}
+                  </h4>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 lg:shrink-0">
+                <input
+                  type="text"
+                  value="${doc.note || ''}"
+                  onchange="updateDocNote('${doc.id}', this.value)"
+                  placeholder="Catatan / No. Arsip / Link Drive..."
+                  class="px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 sm:w-56"
+                />
+                <select
+                  onchange="updateDocStatus('${doc.id}', this.value)"
+                  class="px-3 py-2 text-xs font-bold rounded-xl border outline-none cursor-pointer ${statusClasses[doc.status]}"
+                >
+                  <option value="belum" ${doc.status === 'belum' ? 'selected' : ''}>⏳ Belum Mulai</option>
+                  <option value="proses" ${doc.status === 'proses' ? 'selected' : ''}>🔄 Proses</option>
+                  <option value="selesai" ${doc.status === 'selesai' ? 'selected' : ''}>✅ Selesai</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function updateDocStatus(docId, status) {
+      const doc = appState.checklist.find(d => d.id === docId);
+      if (doc) {
+        doc.status = status;
+        saveState();
+        renderChecklist();
+        renderDashboard();
+        showToast('Status dokumen diperbarui.');
+      }
+    }
+
+    function updateDocNote(docId, note) {
+      const doc = appState.checklist.find(d => d.id === docId);
+      if (doc) {
+        doc.note = note.trim();
+        saveState();
+        showToast('Catatan dokumen tersimpan.', 'info');
+      }
+    }
+
+    // =========================================================
+    // 4. SIMULASI JADWAL PELAJARAN, ISHOMA & P5
+    // =========================================================
+    function formatMinutesToTime(totalMinutes) {
+      const h = Math.floor(totalMinutes / 60) % 24;
+      const m = totalMinutes % 60;
+      return `${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`;
+    }
+
+    function parseTimeToMinutes(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return (h * 60) + m;
+    }
+
+    function populateScheduleInputs() {
+      const s = appState.schedule;
+      document.getElementById('sch-start-time').value = s.startTime;
+      document.getElementById('sch-jp-duration').value = s.jpDuration;
+      document.getElementById('sch-morning-habit').value = s.morningHabit;
+      document.getElementById('sch-jp-mon-thu').value = s.jpMonThu;
+      document.getElementById('sch-break1').value = s.break1;
+      document.getElementById('sch-break2').value = s.break2;
+      document.getElementById('sch-jp-fri').value = s.jpFri;
+      document.getElementById('sch-saturday-note').value = s.saturdayNote;
+    }
+
+    function calculateSchedulePreview() {
+      const startTime = document.getElementById('sch-start-time').value || '07:00';
+      const jpDur = parseInt(document.getElementById('sch-jp-duration').value) || 40;
+      const habitDur = parseInt(document.getElementById('sch-morning-habit').value) || 15;
+      const jpMonThu = parseInt(document.getElementById('sch-jp-mon-thu').value) || 9;
+      const break1 = parseInt(document.getElementById('sch-break1').value) || 20;
+      const break2 = parseInt(document.getElementById('sch-break2').value) || 40;
+      const jpFri = parseInt(document.getElementById('sch-jp-fri').value) || 6;
+
+      let cur = parseTimeToMinutes(startTime);
+      const startFmt = formatMinutesToTime(cur);
+      const monThuRows = [];
+
+      if (habitDur > 0) {
+        monThuRows.push({
+          time: `${formatMinutesToTime(cur)} – ${formatMinutesToTime(cur + habitDur)}`,
+          dur: `${habitDur} mnt`,
+          label: 'Upacara Bendera (Senin) / Pembiasaan Literasi & Karakter',
+          type: 'habit'
+        });
+        cur += habitDur;
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        monThuRows.push({
+          time: `${formatMinutesToTime(cur)} – ${formatMinutesToTime(cur + jpDur)}`,
+          dur: `${jpDur} mnt`,
+          label: `Jam Pelajaran Ke-${i} (Intrakurikuler)`,
+          type: 'jp'
+        });
+        cur += jpDur;
+      }
+
+      const b1Range = `${formatMinutesToTime(cur)} – ${formatMinutesToTime(cur + break1)} WIB`;
+      monThuRows.push({
+        time: `${formatMinutesToTime(cur)} – ${formatMinutesToTime(cur + break1)}`,
+        dur: `${break1} mnt`,
+        label: 'Istirahat 1 (Pagi / Kudapan Sehat)',
+        type: 'break'
+      });
+      cur += break1;
+
+      const midEnd = Math.min(7, jpMonThu);
+      for (let i = 5; i <= midEnd; i++) {
+        monThuRows.push({
+          time: `${formatMinutesToTime(cur)} – ${formatMinutesToTime(cur + jpDur)}`,
+          dur: `${jpDur} mnt`,
+          label: `Jam Pelajaran Ke-${i} (Intrakurikuler)`,
+          type: 'jp'
+        });
+        cur += jpDur;
+      }
+
+      const b2Range = `${formatMinutesToTime(cur)} – ${formatMinutesToTime(cur + break2)} WIB`;
+      monThuRows.push({
+        time: `${formatMinutesToTime(cur)} – ${formatMinutesToTime(cur + break2)}`,
+        dur: `${break2} mnt`,
+        label: 'Istirahat 2 / ISHOMA (Salat Dzuhur Berjamaah & Makan Bekal Siang)',
+        type: 'ishoma'
+      });
+      cur += break2;
+
+      for (let i = 8; i <= jpMonThu; i++) {
+        monThuRows.push({
+          time: `${formatMinutesToTime(cur)} – ${formatMinutesToTime(cur + jpDur)}`,
+          dur: `${jpDur} mnt`,
+          label: `Jam Pelajaran Ke-${i} (Intrakurikuler / Kokurikuler P5)`,
+          type: 'jp'
+        });
+        cur += jpDur;
+      }
+
+      const monThuRange = `${startFmt} – ${formatMinutesToTime(cur)} WIB`;
+      document.getElementById('summary-mon-thu').textContent = `${monThuRange} (${jpMonThu} JP)`;
+      document.getElementById('schedule-mon-thu-body').innerHTML = monThuRows.map(r => {
+        const cls = r.type === 'ishoma'
+          ? 'bg-emerald-50 dark:bg-emerald-500/15 font-semibold text-emerald-900 dark:text-emerald-300'
+          : r.type === 'break'
+          ? 'bg-amber-50/80 dark:bg-amber-500/15 font-medium text-amber-900 dark:text-amber-300'
+          : r.type === 'habit'
+          ? 'bg-indigo-50/70 dark:bg-indigo-500/15 text-indigo-900 dark:text-indigo-300'
+          : 'text-slate-700 dark:text-slate-300';
+        return `
+          <tr class="${cls}">
+            <td class="py-2.5 px-4 font-mono text-xs whitespace-nowrap">${r.time}</td>
+            <td class="py-2.5 px-4 text-xs whitespace-nowrap">${r.dur}</td>
+            <td class="py-2.5 px-4 text-xs">${r.label}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Jumat
+      let curFri = parseTimeToMinutes(startTime);
+      const friRows = [];
+      if (habitDur > 0) {
+        friRows.push({
+          time: `${formatMinutesToTime(curFri)} – ${formatMinutesToTime(curFri + habitDur)}`,
+          dur: `${habitDur} mnt`,
+          label: 'Senam Pagi / Jumat Bersih & Karakter',
+          type: 'habit'
+        });
+        curFri += habitDur;
+      }
+      for (let i = 1; i <= 3; i++) {
+        friRows.push({
+          time: `${formatMinutesToTime(curFri)} – ${formatMinutesToTime(curFri + jpDur)}`,
+          dur: `${jpDur} mnt`,
+          label: `Jam Pelajaran Ke-${i}`,
+          type: 'jp'
+        });
+        curFri += jpDur;
+      }
+      friRows.push({
+        time: `${formatMinutesToTime(curFri)} – ${formatMinutesToTime(curFri + break1)}`,
+        dur: `${break1} mnt`,
+        label: 'Istirahat Pagi',
+        type: 'break'
+      });
+      curFri += break1;
+      for (let i = 4; i <= jpFri; i++) {
+        friRows.push({
+          time: `${formatMinutesToTime(curFri)} – ${formatMinutesToTime(curFri + jpDur)}`,
+          dur: `${jpDur} mnt`,
+          label: `Jam Pelajaran Ke-${i} / Penguatan P5`,
+          type: 'jp'
+        });
+        curFri += jpDur;
+      }
+
+      const friRange = `${startFmt} – ${formatMinutesToTime(curFri)} WIB`;
+      document.getElementById('summary-fri').textContent = `${friRange} (${jpFri} JP)`;
+      document.getElementById('schedule-fri-body').innerHTML = friRows.map(r => {
+        const cls = r.type === 'break'
+          ? 'bg-amber-50/80 dark:bg-amber-500/15 font-medium text-amber-900 dark:text-amber-300'
+          : r.type === 'habit'
+          ? 'bg-indigo-50/70 dark:bg-indigo-500/15 text-indigo-900 dark:text-indigo-300'
+          : 'text-slate-700 dark:text-slate-300';
+        return `
+          <tr class="${cls}">
+            <td class="py-2.5 px-4 font-mono text-xs whitespace-nowrap">${r.time}</td>
+            <td class="py-2.5 px-4 text-xs whitespace-nowrap">${r.dur}</td>
+            <td class="py-2.5 px-4 text-xs">${r.label}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const totalWeeklyJP = (jpMonThu * 4) + jpFri;
+      document.getElementById('schedule-jp-analysis').innerHTML = `
+        Total alokasi mingguan sebesar <strong>${totalWeeklyJP} JP</strong> (${jpMonThu} JP × 4 hari + ${jpFri} JP Jumat) memenuhi struktur kurikulum SMP tanpa mengurangi hak belajar siswa, sekaligus memenuhi kewajiban <strong>37,5 jam kerja/minggu</strong> bagi pendidik & tenaga kependidikan ASN.
+      `;
+
+      appState.schedule._temp = {
+        computedMonThuRange: monThuRange,
+        computedBreak1Range: b1Range,
+        computedBreak2Range: b2Range,
+        computedFriRange: friRange,
+        monThuRows,
+        friRows
+      };
+    }
+
+    function saveScheduleSettings() {
+      calculateSchedulePreview();
+      const t = appState.schedule._temp;
+      appState.schedule = {
+        startTime: document.getElementById('sch-start-time').value,
+        jpDuration: parseInt(document.getElementById('sch-jp-duration').value) || 40,
+        morningHabit: parseInt(document.getElementById('sch-morning-habit').value) || 15,
+        jpMonThu: parseInt(document.getElementById('sch-jp-mon-thu').value) || 9,
+        break1: parseInt(document.getElementById('sch-break1').value) || 20,
+        break2: parseInt(document.getElementById('sch-break2').value) || 40,
+        jpFri: parseInt(document.getElementById('sch-jp-fri').value) || 6,
+        saturdayNote: document.getElementById('sch-saturday-note').value.trim(),
+        computedMonThuRange: t.computedMonThuRange,
+        computedBreak1Range: t.computedBreak1Range,
+        computedBreak2Range: t.computedBreak2Range,
+        computedFriRange: t.computedFriRange
+      };
+      saveState();
+      renderDashboard();
+      showToast('Pengaturan jadwal 5 HK disimpan & disinkronkan!');
+    }
+
+    function printScheduleTable() {
+      calculateSchedulePreview();
+      const info = appState.schoolInfo;
+      const sch = appState.schedule;
+      const t = sch._temp;
+      const printArea = document.getElementById('print-area');
+
+      const buildRows = (rows) => rows.map(r => `
+        <tr>
+          <td style="border: 1px solid #000; padding: 5px 8px; font-family: monospace;">${r.time}</td>
+          <td style="border: 1px solid #000; padding: 5px 8px; text-align: center;">${r.dur}</td>
+          <td style="border: 1px solid #000; padding: 5px 8px;">${r.label}</td>
+        </tr>
+      `).join('');
+
+      printArea.innerHTML = `
+        <div style="text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px;">
+          <div style="font-weight: bold; font-size: 14pt;">${info.name.toUpperCase()}</div>
+          <div style="font-size: 10pt;">${info.address}</div>
+          <div style="font-weight: bold; font-size: 11.5pt; margin-top: 8px;">STRUKTUR JADWAL PEMBELAJARAN LIMA HARI KERJA</div>
+          <div style="font-size: 10pt;">Tahun Pelajaran ${info.year} • Semester ${info.semester}</div>
+        </div>
+        <h4 style="margin: 10px 0 6px 0; font-size: 11pt;">A. Jadwal Hari Senin – Kamis (${sch.computedMonThuRange})</h4>
+        <table style="width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 14px;">
+          <thead>
+            <tr style="background: #f1f5f9;">
+              <th style="border: 1px solid #000; padding: 6px; width: 25%;">Waktu</th>
+              <th style="border: 1px solid #000; padding: 6px; width: 15%;">Durasi</th>
+              <th style="border: 1px solid #000; padding: 6px;">Keterangan Sesi</th>
+            </tr>
+          </thead>
+          <tbody>${buildRows(t.monThuRows)}</tbody>
+        </table>
+        <h4 style="margin: 10px 0 6px 0; font-size: 11pt;">B. Jadwal Khusus Hari Jumat (${sch.computedFriRange})</h4>
+        <table style="width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 12px;">
+          <thead>
+            <tr style="background: #f1f5f9;">
+              <th style="border: 1px solid #000; padding: 6px; width: 25%;">Waktu</th>
+              <th style="border: 1px solid #000; padding: 6px; width: 15%;">Durasi</th>
+              <th style="border: 1px solid #000; padding: 6px;">Keterangan Sesi</th>
+            </tr>
+          </thead>
+          <tbody>${buildRows(t.friRows)}</tbody>
+        </table>
+        <p style="font-size: 10pt;"><strong>Catatan Hari Sabtu:</strong> ${sch.saturdayNote}</p>
+      `;
+      window.print();
+    }
+
+    // =========================================================
+    // 5. LOG OPERASIONAL HARIAN LAPANGAN (4 SUB-TAB)
+    // =========================================================
+    function switchLogSubtab(subtab) {
+      currentLogSubtab = subtab;
+      document.querySelectorAll('.log-subtab-btn').forEach(btn => {
+        if (btn.dataset.logTab === subtab) {
+          btn.className = 'log-subtab-btn p-3.5 rounded-xl text-left border transition bg-indigo-600 text-white border-indigo-600 shadow-xs';
+        } else {
+          btn.className = 'log-subtab-btn p-3.5 rounded-xl text-left border transition bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+        }
+      });
+      renderLogSection();
+    }
+
+    function renderLogSection() {
+      document.getElementById('badge-log-piket').textContent = appState.logs.piket.length;
+      document.getElementById('badge-log-tatib').textContent = appState.logs.tatib.length;
+      document.getElementById('badge-log-ibadah').textContent = appState.logs.ibadah.length;
+      document.getElementById('badge-log-bk').textContent = appState.logs.bk.length;
+
+      const today = new Date().toISOString().split('T')[0];
+      const titleSpan = document.getElementById('log-form-title').querySelector('span');
+      const formEl = document.getElementById('log-dynamic-form');
+
+      if (currentLogSubtab === 'piket') {
+        titleSpan.textContent = 'Tambah Jurnal Guru Piket & Kekosongan Jam Mengajar';
+        formEl.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal</label><input type="date" name="date" value="${today}" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Jam Pelajaran Ke-</label><input type="text" name="jam" placeholder="Contoh: JP 8–9 (13.35–14.55)" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kelas</label><input type="text" name="kelas" placeholder="Contoh: VIII-A" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Guru Berhalangan</label><input type="text" name="guru" placeholder="Nama Guru Mapel" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Guru Pengganti / Tugas</label><input type="text" name="pengganti" placeholder="Nama Guru Piket & Penugasan" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Keterangan</label><input type="text" name="ket" placeholder="Kondusif hingga bel pulang" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+          </div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Simpan Jurnal Piket</button></div>
+        `;
+      } else if (currentLogSubtab === 'tatib') {
+        titleSpan.textContent = 'Tambah Catatan Kedisiplinan & Tata Tertib Siswa';
+        formEl.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal</label><input type="date" name="date" value="${today}" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Siswa</label><input type="text" name="siswa" placeholder="Nama Lengkap" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kelas</label><input type="text" name="kelas" placeholder="Contoh: VII-B" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Jenis Catatan / Pelanggaran</label><input type="text" name="jenis" placeholder="Terlambat / Keluar Saat Ishoma" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div class="sm:col-span-2 lg:col-span-4"><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tindak Lanjut Pembinaan & Koordinasi</label><input type="text" name="tindakLanjut" placeholder="Pembinaan edukatif lisan & koordinasi Wali Kelas / BK" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+          </div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Simpan Catatan Tatib</button></div>
+        `;
+      } else if (currentLogSubtab === 'ibadah') {
+        titleSpan.textContent = 'Tambah Laporan Ibadah Berjamaah & Kantin Sehat / Gerakan Bekal';
+        formEl.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal</label><input type="date" name="date" value="${today}" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Sesi Ibadah / Ishoma</label><input type="text" name="kegiatan" value="Dzuhur Berjamaah & Ishoma Siang" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Petugas Imam, Muazin & Non-Muslim</label><input type="text" name="petugas" placeholder="Imam: ... | Muazin: ..." required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Status Kantin Sehat & % Bawa Bekal</label><input type="text" name="kantin" placeholder="Higienis bebas 5P • 82% Bawa Bekal" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div class="sm:col-span-2 lg:col-span-4"><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Catatan Kelancaran Ibadah & Pengelolaan Sampah Kantin</label><input type="text" name="ket" placeholder="Salat berjamaah tertib 2 gelombang, antrean kantin terkendali..." class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+          </div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Simpan Laporan Ibadah & Kantin</button></div>
+        `;
+      } else if (currentLogSubtab === 'bk') {
+        titleSpan.textContent = 'Tambah Layanan Konseling Adaptasi BK & Keamanan Sore';
+        formEl.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal</label><input type="date" name="date" value="${today}" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Bidang Layanan</label>
+              <select name="kategori" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none">
+                <option value="Konseling Adaptasi 5 HK (BK)">Konseling Adaptasi 5 HK (BK)</option>
+                <option value="Keamanan & Lalu Lintas Pulang Sore">Keamanan & Lalu Lintas Pulang Sore</option>
+                <option value="Patroli Lingkungan & Ekstrakurikuler">Patroli Lingkungan & Ekstrakurikuler</option>
+              </select>
+            </div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subjek / Area Pemantauan</label><input type="text" name="subjek" placeholder="Siswa Kelas VII / Gerbang Utama" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Status Akhir</label><input type="text" name="status" value="Aman & Terkendali" required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+            <div class="sm:col-span-2 lg:col-span-4"><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tindakan Pendampingan / Pengamanan</label><input type="text" name="tindakan" placeholder="Uraian langkah pendampingan konseling atau pengaturan lalu lintas penjemput..." required class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+          </div>
+          <div class="flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Simpan Catatan BK / Keamanan</button></div>
+        `;
+      }
+
+      renderLogTable();
+      lucide.createIcons();
+    }
+
+    function handleLogSubmit(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const entry = { id: Date.now() };
+      fd.forEach((v, k) => { entry[k] = v.trim(); });
+      appState.logs[currentLogSubtab].unshift(entry);
+      saveState();
+      e.target.reset();
+      renderLogSection();
+      renderDashboard();
+      showToast('Catatan lapangan berhasil ditambahkan!');
+    }
+
+    function deleteLogItem(id) {
+      openConfirmModal('Hapus Catatan Ini?', 'Data catatan yang dipilih akan dihapus permanen.', () => {
+        appState.logs[currentLogSubtab] = appState.logs[currentLogSubtab].filter(i => i.id !== id);
+        saveState();
+        renderLogSection();
+        renderDashboard();
+        showToast('Catatan dihapus.', 'info');
+      });
+    }
+
+    function renderLogTable() {
+      const search = (document.getElementById('log-search-input').value || '').toLowerCase();
+      const items = appState.logs[currentLogSubtab].filter(i => JSON.stringify(i).toLowerCase().includes(search));
+      const thead = document.getElementById('log-table-head');
+      const tbody = document.getElementById('log-table-body');
+
+      if (currentLogSubtab === 'piket') {
+        thead.innerHTML = `<tr><th class="py-3 px-4">Tanggal</th><th class="py-3 px-4">Kelas & Jam</th><th class="py-3 px-4">Guru Berhalangan</th><th class="py-3 px-4">Pengganti / Tugas</th><th class="py-3 px-4">Keterangan</th><th class="py-3 px-4 text-right">Aksi</th></tr>`;
+        tbody.innerHTML = items.length ? items.map(i => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="py-3 px-4 font-medium whitespace-nowrap">${i.date}</td>
+            <td class="py-3 px-4"><strong class="text-indigo-600 dark:text-indigo-400">${i.kelas}</strong><br/><span class="text-xs text-slate-500">${i.jam}</span></td>
+            <td class="py-3 px-4">${i.guru}</td>
+            <td class="py-3 px-4 font-medium text-emerald-600 dark:text-emerald-400">${i.pengganti}</td>
+            <td class="py-3 px-4 text-xs">${i.ket || '-'}</td>
+            <td class="py-3 px-4 text-right"><button onclick="deleteLogItem(${i.id})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+          </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Belum ada catatan jurnal piket.</td></tr>`;
+      } else if (currentLogSubtab === 'tatib') {
+        thead.innerHTML = `<tr><th class="py-3 px-4">Tanggal</th><th class="py-3 px-4">Siswa & Kelas</th><th class="py-3 px-4">Catatan Pelanggaran</th><th class="py-3 px-4">Tindak Lanjut</th><th class="py-3 px-4 text-right">Aksi</th></tr>`;
+        tbody.innerHTML = items.length ? items.map(i => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="py-3 px-4 font-medium whitespace-nowrap">${i.date}</td>
+            <td class="py-3 px-4"><strong>${i.siswa}</strong> <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">${i.kelas}</span></td>
+            <td class="py-3 px-4 text-rose-600 dark:text-rose-400 font-medium">${i.jenis}</td>
+            <td class="py-3 px-4 text-xs">${i.tindakLanjut}</td>
+            <td class="py-3 px-4 text-right"><button onclick="deleteLogItem(${i.id})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+          </tr>`).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada catatan kedisiplinan siswa.</td></tr>`;
+      } else if (currentLogSubtab === 'ibadah') {
+        thead.innerHTML = `<tr><th class="py-3 px-4">Tanggal & Sesi</th><th class="py-3 px-4">Petugas Ibadah</th><th class="py-3 px-4">Kantin Sehat & Bekal</th><th class="py-3 px-4">Catatan</th><th class="py-3 px-4 text-right">Aksi</th></tr>`;
+        tbody.innerHTML = items.length ? items.map(i => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="py-3 px-4 whitespace-nowrap"><strong>${i.date}</strong><br/><span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">${i.kegiatan}</span></td>
+            <td class="py-3 px-4 text-xs">${i.petugas}</td>
+            <td class="py-3 px-4 text-xs font-semibold text-indigo-600 dark:text-indigo-400">${i.kantin}</td>
+            <td class="py-3 px-4 text-xs">${i.ket || '-'}</td>
+            <td class="py-3 px-4 text-right"><button onclick="deleteLogItem(${i.id})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+          </tr>`).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada laporan ibadah & kantin sehat.</td></tr>`;
+      } else if (currentLogSubtab === 'bk') {
+        thead.innerHTML = `<tr><th class="py-3 px-4">Tanggal & Bidang</th><th class="py-3 px-4">Subjek / Area</th><th class="py-3 px-4">Tindakan Layanan</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 text-right">Aksi</th></tr>`;
+        tbody.innerHTML = items.length ? items.map(i => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="py-3 px-4 whitespace-nowrap"><strong>${i.date}</strong><br/><span class="text-xs text-amber-600 dark:text-amber-400 font-medium">${i.kategori}</span></td>
+            <td class="py-3 px-4 font-medium">${i.subjek}</td>
+            <td class="py-3 px-4 text-xs">${i.tindakan}</td>
+            <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${i.status}</span></td>
+            <td class="py-3 px-4 text-right"><button onclick="deleteLogItem(${i.id})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+          </tr>`).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada catatan layanan BK & keamanan sore.</td></tr>`;
+      }
+      lucide.createIcons();
+    }
+
+    function printLogReport() {
+      const titles = {
+        piket: 'REKAPITULASI JURNAL GURU PIKET & KEKOSONGAN JAM MENGAJAR',
+        tatib: 'REKAPITULASI CATATAN KEDISIPLINAN & TATA TERTIB PESERTA DIDIK',
+        ibadah: 'REKAPITULASI PELAKSANAAN IBADAH BERJAMAAH & KANTIN SEHAT',
+        bk: 'REKAPITULASI LAYANAN KONSELING ADAPTASI BK & KEAMANAN SORE'
+      };
+      if (!appState.logs[currentLogSubtab].length) {
+        showToast('Tidak ada data pada tab ini untuk dicetak.', 'error');
+        return;
+      }
+      const info = appState.schoolInfo;
+      const tableClone = document.querySelector('#tab-logs table').cloneNode(true);
+      tableClone.querySelectorAll('tr').forEach(tr => { if (tr.lastElementChild) tr.lastElementChild.remove(); });
+      tableClone.style.width = '100%';
+      tableClone.style.borderCollapse = 'collapse';
+      tableClone.querySelectorAll('th, td').forEach(c => {
+        c.style.border = '1px solid #000';
+        c.style.padding = '6px';
+        c.style.fontSize = '10pt';
+      });
+      document.getElementById('print-area').innerHTML = `
+        <div style="text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px;">
+          <div style="font-weight: bold; font-size: 14pt;">${info.name.toUpperCase()}</div>
+          <div style="font-size: 10pt;">${info.address}</div>
+          <div style="font-weight: bold; font-size: 11pt; margin-top: 8px;">${titles[currentLogSubtab]}</div>
+          <div style="font-size: 10pt;">Tahun Pelajaran ${info.year} • Semester ${info.semester}</div>
+        </div>
+        ${tableClone.outerHTML}
+      `;
+      window.print();
+    }
+
+    // =========================================================
+    // 6. GENERATOR DOKUMEN RESMI (SK, EDARAN, LAPORAN DINAS)
+    // =========================================================
+    function switchDocType(type) {
+      currentDocType = type;
+      const map = { sk: 'btn-doc-sk', edaran: 'btn-doc-edaran', laporan: 'btn-doc-laporan' };
+      Object.keys(map).forEach(k => {
+        const el = document.getElementById(map[k]);
+        if (k === type) {
+          el.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition';
+        } else {
+          el.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
+        }
+      });
+      document.getElementById('sk-tupoksi-option').style.display = type === 'sk' ? 'inline-flex' : 'none';
+      renderDocumentPreview();
+    }
+
+    function renderDocumentPreview() {
+      const info = appState.schoolInfo;
+      const kepsek = appState.team[0];
+      const kepsekName = kepsek.name || '.....................................................';
+      const kepsekNip = kepsek.nip || 'NIP. ........................................';
+      const includeTupoksi = document.getElementById('toggle-sk-tupoksi').checked;
+      const printArea = document.getElementById('print-area');
+
+      const kopSurat = `
+        <div style="border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 16px; text-align: center;">
+          <div style="font-size: 11.5pt; font-weight: bold; text-transform: uppercase;">PEMERINTAH ${info.city.toUpperCase()}</div>
+          <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">${info.dinas}</div>
+          <div style="font-size: 15pt; font-weight: bold; text-transform: uppercase; margin: 2px 0;">${info.name}</div>
+          <div style="font-size: 9.5pt;">NPSN: ${info.npsn} • Alamat: ${info.address}</div>
+        </div>
+      `;
+
+      const ttdBlock = `
+        <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+          <div style="width: 46%; font-size: 10.5pt;">
+            <div>Ditetapkan di : ${info.city}</div>
+            <div style="border-bottom: 1px solid #000; padding-bottom: 3px; margin-bottom: 6px;">Pada tanggal : ${info.docDate}</div>
+            <div>Kepala ${info.name},</div>
+            <div style="height: 55px;"></div>
+            <div style="font-weight: bold; text-decoration: underline;">${kepsekName}</div>
+            <div>${kepsekNip}</div>
+          </div>
+        </div>
+      `;
+
+      if (currentDocType === 'sk') {
+        const rows = appState.team.map((m, i) => `
+          <tr>
+            <td style="border: 1px solid #000; padding: 5px; text-align: center; vertical-align: top;">${i + 1}</td>
+            <td style="border: 1px solid #000; padding: 5px 6px; vertical-align: top;">
+              <strong>${m.name || '...........................................'}</strong><br/>
+              <span style="font-size: 9pt;">${m.nip || 'NIP/NUPTK. -'}</span>
+            </td>
+            <td style="border: 1px solid #000; padding: 5px 6px; vertical-align: top;">
+              <strong>${m.role}</strong><br/>
+              <span style="font-size: 8.5pt; color: #333;">(${m.group})</span>
+            </td>
+            ${includeTupoksi ? `
+              <td style="border: 1px solid #000; padding: 5px 6px; vertical-align: top; font-size: 9pt;">
+                <div><strong>Tugas Pokok:</strong> ${m.pokok}</div>
+                <ul style="margin: 3px 0 0 14px; padding: 0; list-style-type: disc;">
+                  ${m.tasks.map(t => `<li>${t}</li>`).join('')}
+                </ul>
+              </td>
+            ` : ''}
+          </tr>
+        `).join('');
+
+        printArea.innerHTML = `
+          ${kopSurat}
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div style="font-weight: bold; text-decoration: underline; font-size: 12pt;">SURAT KEPUTUSAN KEPALA ${info.name.toUpperCase()}</div>
+            <div style="font-size: 10.5pt;">Nomor: ${info.docNumber}</div>
+            <div style="font-weight: bold; margin-top: 8px;">TENTANG</div>
+            <div style="font-weight: bold;">PEMBENTUKAN TIM KERJA (TEAMWORK) PELAKSANAAN LIMA HARI KERJA<br/>TAHUN PELAJARAN ${info.year} SEMESTER ${info.semester.toUpperCase()}</div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 10.5pt;">
+            <tr>
+              <td style="width: 17%; vertical-align: top; font-weight: bold;">Menimbang</td>
+              <td style="width: 3%; vertical-align: top;">:</td>
+              <td style="text-align: justify;">
+                a. bahwa dalam rangka meningkatkan efektivitas pembelajaran, penguatan pendidikan karakter, serta pemenuhan beban kerja pendidik dan tenaga kependidikan, perlu diterapkan sistem Lima Hari Kerja (Senin s.d. Jumat) di ${info.name};<br/>
+                b. bahwa agar pelaksanaan sistem Lima Hari Kerja berjalan tertib, terkoordinasi, dan akuntabel, dipandang perlu menetapkan Susunan Tim Kerja beserta Uraian Tugas Pokok dan Fungsinya dalam Surat Keputusan Kepala Sekolah.
+              </td>
+            </tr>
+            <tr>
+              <td style="vertical-align: top; font-weight: bold; padding-top: 6px;">Mengingat</td>
+              <td style="vertical-align: top; padding-top: 6px;">:</td>
+              <td style="text-align: justify; padding-top: 6px;">
+                1. Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;<br/>
+                2. Peraturan Presiden Nomor 21 Tahun 2023 tentang Hari Kerja dan Jam Kerja Instansi Pemerintah dan Pegawai ASN;<br/>
+                3. Peraturan Menteri Pendidikan dan Kebudayaan Nomor 23 Tahun 2017 tentang Hari Sekolah;<br/>
+                4. Hasil Rapat Koordinasi Dewan Guru, Tenaga Kependidikan, dan Komite Sekolah ${info.name}.
+              </td>
+            </tr>
+          </table>
+
+          <div style="text-align: center; font-weight: bold; margin: 10px 0;">MEMUTUSKAN</div>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10.5pt;">
+            <tr><td style="width: 17%; vertical-align: top; font-weight: bold;">Menetapkan</td><td style="width: 3%;">:</td><td></td></tr>
+            <tr><td style="vertical-align: top; font-weight: bold; padding-top: 4px;">KESATU</td><td style="vertical-align: top; padding-top: 4px;">:</td><td style="text-align: justify; padding-top: 4px;">Membentuk Tim Kerja (Teamwork) Pelaksanaan Sistem Lima Hari Kerja pada ${info.name} Tahun Pelajaran ${info.year} sebagaimana tercantum dalam Lampiran Surat Keputusan ini.</td></tr>
+            <tr><td style="vertical-align: top; font-weight: bold; padding-top: 4px;">KEDUA</td><td style="vertical-align: top; padding-top: 4px;">:</td><td style="text-align: justify; padding-top: 4px;">Masing-masing anggota dan koordinator tim melaksanakan tugas pokok dan fungsi sesuai bidangnya serta melaporkan perkembangan pelaksanaan secara berkala kepada Kepala Sekolah.</td></tr>
+            <tr><td style="vertical-align: top; font-weight: bold; padding-top: 4px;">KETIGA</td><td style="vertical-align: top; padding-top: 4px;">:</td><td style="text-align: justify; padding-top: 4px;">Segala biaya yang timbul akibat diterbitkannya keputusan ini dibebankan pada anggaran sekolah yang relevan.</td></tr>
+            <tr><td style="vertical-align: top; font-weight: bold; padding-top: 4px;">KEEMPAT</td><td style="vertical-align: top; padding-top: 4px;">:</td><td style="text-align: justify; padding-top: 4px;">Keputusan ini berlaku sejak tanggal ditetapkan dan apabila terdapat kekeliruan di kemudian hari akan diperbaiki sebagaimana mestinya.</td></tr>
+          </table>
+
+          ${ttdBlock}
+
+          <div style="page-break-before: always; padding-top: 6px;">
+            <div style="font-weight: bold; font-size: 10pt; margin-bottom: 8px;">
+              LAMPIRAN : SURAT KEPUTUSAN KEPALA ${info.name.toUpperCase()}<br/>
+              NOMOR &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${info.docNumber}<br/>
+              TENTANG &nbsp;&nbsp;: SUSUNAN TIM KERJA & TUPOKSI LIMA HARI KERJA (14 KOORDINATOR)
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
+              <thead>
+                <tr style="background: #f1f5f9;">
+                  <th style="border: 1px solid #000; padding: 6px; width: 5%;">No</th>
+                  <th style="border: 1px solid #000; padding: 6px; width: 25%;">Nama & NIP/NUPTK</th>
+                  <th style="border: 1px solid #000; padding: 6px; width: 24%;">Jabatan dalam Tim</th>
+                  ${includeTupoksi ? `<th style="border: 1px solid #000; padding: 6px; width: 46%;">Tugas Pokok & Rincian Fungsi</th>` : ''}
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+            <div style="display: flex; justify-content: flex-end; margin-top: 18px;">
+              <div style="width: 46%; font-size: 10.5pt;">
+                <div>Kepala ${info.name},</div>
+                <div style="height: 50px;"></div>
+                <div style="font-weight: bold; text-decoration: underline;">${kepsekName}</div>
+                <div>${kepsekNip}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentDocType === 'edaran') {
+        const sch = appState.schedule;
+        printArea.innerHTML = `
+          ${kopSurat}
+          <div style="display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 11pt;">
+            <div>
+              <table style="border-collapse: collapse;">
+                <tr><td style="width: 80px;">Nomor</td><td>: ${info.docNumber}</td></tr>
+                <tr><td>Lampiran</td><td>: 1 (Satu) Lembar Jadwal</td></tr>
+                <tr><td>Hal</td><td>: <strong>Pemberitahuan Penerapan Sistem Lima Hari Kerja</strong></td></tr>
+              </table>
+            </div>
+            <div>${info.city}, ${info.docDate}</div>
+          </div>
+
+          <div style="margin-bottom: 14px; font-size: 11pt;">
+            Kepada Yth.<br/>
+            <strong>Bapak/Ibu Orang Tua / Wali Peserta Didik</strong><br/>
+            ${info.name}<br/>
+            di Tempat
+          </div>
+
+          <div style="text-align: justify; font-size: 11pt;">
+            <p style="margin-bottom: 10px;">Dengan hormat,</p>
+            <p style="margin-bottom: 10px;">
+              Berdasarkan hasil rapat koordinasi Dewan Guru, Tenaga Kependidikan, dan Komite Sekolah serta mengacu pada kebijakan Dinas Pendidikan setempat, dengan ini kami sampaikan bahwa mulai Tahun Pelajaran <strong>${info.year}</strong> Semester <strong>${info.semester}</strong>, ${info.name} menerapkan sistem pembelajaran <strong>Lima Hari Kerja (Senin s.d. Jumat)</strong>.
+            </p>
+            <p style="margin-bottom: 8px;">Adapun pengaturan waktu kegiatan belajar mengajar (KBM) harian adalah sebagai berikut:</p>
+
+            <table style="width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; font-size: 10.5pt;">
+              <thead>
+                <tr style="background: #f1f5f9;">
+                  <th style="border: 1px solid #000; padding: 6px; text-align: left;">Hari</th>
+                  <th style="border: 1px solid #000; padding: 6px; text-align: left;">Jam Masuk – Pulang</th>
+                  <th style="border: 1px solid #000; padding: 6px; text-align: left;">Pengaturan Istirahat & Ibadah</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="border: 1px solid #000; padding: 6px;"><strong>Senin – Kamis</strong></td>
+                  <td style="border: 1px solid #000; padding: 6px;">${sch.computedMonThuRange} (${sch.jpMonThu} JP)</td>
+                  <td style="border: 1px solid #000; padding: 6px;">
+                    • Istirahat Pagi: ${sch.computedBreak1Range} (${sch.break1} menit)<br/>
+                    • Istirahat Siang/Ishoma: ${sch.computedBreak2Range} (${sch.break2} menit)
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border: 1px solid #000; padding: 6px;"><strong>Jumat</strong></td>
+                  <td style="border: 1px solid #000; padding: 6px;">${sch.computedFriRange} (${sch.jpFri} JP)</td>
+                  <td style="border: 1px solid #000; padding: 6px;">• Istirahat Pagi (${sch.break1} menit), pulang sebelum Salat Jumat</td>
+                </tr>
+                <tr>
+                  <td style="border: 1px solid #000; padding: 6px;"><strong>Sabtu</strong></td>
+                  <td colspan="2" style="border: 1px solid #000; padding: 6px;">${sch.saturdayNote}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p style="margin-bottom: 6px;">Untuk mendukung kesehatan, ketertiban, dan keselamatan putra-putri Bapak/Ibu selama mengikuti pembelajaran hingga sore hari, kami mengharapkan kerja sama dalam hal berikut:</p>
+            <ol style="margin: 0 0 12px 20px; padding: 0;">
+              <li style="margin-bottom: 4px;"><strong>Gerakan Bawa Bekal Sehat:</strong> Peserta didik sangat dianjurkan membawa bekal makan siang bergizi dan botol minum (<em>tumbler</em>) dari rumah untuk dikonsumsi pada jam istirahat kedua (Ishoma).</li>
+              <li style="margin-bottom: 4px;"><strong>Salat Dzuhur Berjamaah:</strong> Seluruh peserta didik Muslim melaksanakan salat Dzuhur berjamaah di sekolah pada waktu Ishoma dengan bimbingan Koordinator Keagamaan.</li>
+              <li style="margin-bottom: 4px;"><strong>Ketertiban Lingkungan Sekolah:</strong> Selama jam istirahat siang, peserta didik tidak diperkenankan keluar gerbang sekolah tanpa izin tertulis dari Guru Piket/Tim Tatib.</li>
+              <li style="margin-bottom: 4px;"><strong>Ketepatan Penjemputan Sore:</strong> Mohon Bapak/Ibu orang tua/wali murid memastikan penjemputan dilakukan tepat waktu sesuai jam kepulangan sore demi kelancaran lalu lintas di depan sekolah.</li>
+            </ol>
+
+            <p style="margin-bottom: 16px;">Demikian pemberitahuan ini kami sampaikan. Atas perhatian dan dukungan Bapak/Ibu, kami ucapkan terima kasih.</p>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
+            <div style="width: 46%; font-size: 11pt;">
+              <div>Kepala ${info.name},</div>
+              <div style="height: 55px;"></div>
+              <div style="font-weight: bold; text-decoration: underline;">${kepsekName}</div>
+              <div>${kepsekNip}</div>
+            </div>
+          </div>
+        `;
+      } else if (currentDocType === 'laporan') {
+        const doneDocs = appState.checklist.filter(d => d.status === 'selesai').length;
+        const totalDocs = appState.checklist.length;
+        const pctDocs = Math.round((doneDocs / totalDocs) * 100);
+        const filledTeam = appState.team.filter(t => t.name && t.name.trim() !== '').length;
+
+        const docRows = appState.checklist.map((d, i) => {
+          const stText = d.status === 'selesai' ? 'Selesai / Siap' : d.status === 'proses' ? 'Dalam Proses' : 'Belum Mulai';
+          return `
+            <tr>
+              <td style="border: 1px solid #000; padding: 4px 6px; text-align: center;">${i + 1}</td>
+              <td style="border: 1px solid #000; padding: 4px 6px;">${d.catLabel}</td>
+              <td style="border: 1px solid #000; padding: 4px 6px;">${d.title}</td>
+              <td style="border: 1px solid #000; padding: 4px 6px; text-align: center; font-weight: bold;">${stText}</td>
+            </tr>
+          `;
+        }).join('');
+
+        printArea.innerHTML = `
+          ${kopSurat}
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div style="font-weight: bold; text-decoration: underline; font-size: 12pt;">LAPORAN KESIAPAN & PELAKSANAAN LIMA HARI KERJA (5 HK)</div>
+            <div style="font-size: 10.5pt;">Tahun Pelajaran ${info.year} • Semester ${info.semester}</div>
+          </div>
+
+          <p style="text-align: justify; font-size: 10.5pt; margin-bottom: 10px;">
+            Kepada Yth. Kepala ${info.dinas} ${info.city} / Pengawas Pembina SMP,<br/>
+            Berikut kami sampaikan rekapitulasi kesiapan organisasi tim kerja, kelengkapan 22 administrasi standar, serta catatan operasional lapangan sistem Lima Hari Kerja pada <strong>${info.name}</strong>:
+          </p>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10pt;">
+            <tr style="background: #f1f5f9;">
+              <th style="border: 1px solid #000; padding: 6px; text-align: left;">Indikator Kesiapan</th>
+              <th style="border: 1px solid #000; padding: 6px; text-align: left;">Capaian / Keterangan</th>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; padding: 6px;">Struktur Tim Kerja & Koordinator</td>
+              <td style="border: 1px solid #000; padding: 6px;"><strong>${filledTeam} dari 14</strong> Jabatan Koordinator telah ditetapkan melalui SK Kepala Sekolah</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; padding: 6px;">Kelengkapan Administrasi 5 HK</td>
+              <td style="border: 1px solid #000; padding: 6px;"><strong>${doneDocs} dari 22 Dokumen (${pctDocs}%)</strong> telah selesai disusun & diverifikasi</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; padding: 6px;">Pengaturan Jadwal Belajar</td>
+              <td style="border: 1px solid #000; padding: 6px;">Senin–Kamis (${appState.schedule.computedMonThuRange}) & Jumat (${appState.schedule.computedFriRange})</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; padding: 6px;">Rekap Log Operasional Lapangan</td>
+              <td style="border: 1px solid #000; padding: 6px;">Piket: ${appState.logs.piket.length} catatan | Tatib: ${appState.logs.tatib.length} catatan | Ibadah & Kantin: ${appState.logs.ibadah.length} catatan | BK & Keamanan: ${appState.logs.bk.length} catatan</td>
+            </tr>
+          </table>
+
+          <div style="font-weight: bold; font-size: 10.5pt; margin-bottom: 6px;">Rincian Status 22 Dokumen Administrasi 5 Hari Kerja:</div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
+            <thead>
+              <tr style="background: #f1f5f9;">
+                <th style="border: 1px solid #000; padding: 5px; width: 5%;">No</th>
+                <th style="border: 1px solid #000; padding: 5px; width: 22%;">Kelompok</th>
+                <th style="border: 1px solid #000; padding: 5px;">Nama Dokumen Administrasi</th>
+                <th style="border: 1px solid #000; padding: 5px; width: 18%;">Status</th>
+              </tr>
+            </thead>
+            <tbody>${docRows}</tbody>
+          </table>
+
+          ${ttdBlock}
+        `;
+      }
+    }
+
+    // =========================================================
+    // 7. IDENTITAS SEKOLAH & PENGATURAN GLOBAL
+    // =========================================================
+    function populateSettingsInputs() {
+      const info = appState.schoolInfo;
+      const kepsek = appState.team[0];
+      document.getElementById('set-school-name').value = info.name;
+      document.getElementById('set-school-npsn').value = info.npsn || '';
+      document.getElementById('set-school-city').value = info.city;
+      document.getElementById('set-school-dinas').value = info.dinas;
+      document.getElementById('set-school-address').value = info.address;
+      document.getElementById('set-kepsek-name').value = kepsek.name || '';
+      document.getElementById('set-kepsek-nip').value = kepsek.nip || '';
+      document.getElementById('set-doc-number').value = info.docNumber;
+      document.getElementById('set-doc-date').value = info.docDate;
+      document.getElementById('set-school-year').value = info.year;
+      document.getElementById('set-school-semester').value = info.semester || 'Ganjil';
+    }
+
+    function saveGlobalSettings() {
+      appState.schoolInfo.name = document.getElementById('set-school-name').value.trim();
+      appState.schoolInfo.npsn = document.getElementById('set-school-npsn').value.trim();
+      appState.schoolInfo.city = document.getElementById('set-school-city').value.trim();
+      appState.schoolInfo.dinas = document.getElementById('set-school-dinas').value.trim();
+      appState.schoolInfo.address = document.getElementById('set-school-address').value.trim();
+      appState.schoolInfo.docNumber = document.getElementById('set-doc-number').value.trim();
+      appState.schoolInfo.docDate = document.getElementById('set-doc-date').value.trim();
+      appState.schoolInfo.year = document.getElementById('set-school-year').value.trim();
+      appState.schoolInfo.semester = document.getElementById('set-school-semester').value;
+
+      // Sinkronkan Kepala Sekolah ke Jabatan #1
+      appState.team[0].name = document.getElementById('set-kepsek-name').value.trim();
+      appState.team[0].nip = document.getElementById('set-kepsek-nip').value.trim();
+
+      saveState();
+      refreshAllViews();
+      showToast('Identitas sekolah & data Kepala Sekolah berhasil disimpan!');
+    }
+
+    // =========================================================
+    // BOOTSTRAP APLIKASI
+    // =========================================================
+    function refreshAllViews() {
+      populateSettingsInputs();
+      populateScheduleInputs();
+      calculateSchedulePreview();
+      renderDashboard();
+      renderTeam();
+      renderChecklist();
+      renderLogSection();
+      renderDocumentPreview();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      refreshAllViews();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
